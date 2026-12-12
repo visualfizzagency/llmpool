@@ -132,6 +132,7 @@
     <button data-screen="home" class="active">Home</button>
     <button data-screen="providers">Providers</button>
     <button data-screen="connect">Connect</button>
+    <button data-screen="pro">Pro</button>
   </nav>
 
   <!-- HOME -->
@@ -205,6 +206,36 @@
     <div id="connectList"></div>
   </section>
 
+  <!-- PRO -->
+  <section id="screen-pro" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:18px">LLMPool Pro</h3>
+      <p class="sub" style="margin:0">Free stays free — every provider, automatic fallback and the full
+      endpoint. Pro adds usage analytics, priority routing and supports development:
+      <b>$2.99/month</b> or <b>$19/year</b>.</p>
+      <div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap">
+        <a class="act" style="text-decoration:none" href="https://buy.polar.sh/polar_cl_5pkf7zmreF11DzV0ci4mHXx0xN177LEPgY0BS2kr25i" target="_blank" rel="noopener">Get Pro — $2.99/mo</a>
+        <a class="ghost" style="text-decoration:none" href="https://buy.polar.sh/polar_cl_ERX3iw9a6jUiBnHBUE2D2VcLVauO7HIUECGrw2LRTRG" target="_blank" rel="noopener">Get Pro Yearly — $19/yr</a>
+      </div>
+      <p class="sub" style="margin:14px 0 0">After checkout, Polar emails your <b>license key</b>.
+      Paste it below to activate Pro on this machine. The key is stored encrypted, like your provider keys.</p>
+    </div>
+    <div class="card" id="licenseCard">
+      <div class="label">Activate Pro</div>
+      <div id="licenseState" class="sub" style="margin:10px 0"></div>
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <input id="licenseKey" class="mono" style="flex:1;min-width:260px;padding:10px" placeholder="Paste your Polar license key">
+        <button class="act" id="activateBtn">Activate</button>
+        <button class="ghost hidden" id="deactivateBtn">Remove key</button>
+      </div>
+      <p class="sub" id="licenseResult" style="margin:12px 0 0"></p>
+    </div>
+    <div class="card hidden" id="analyticsCard">
+      <div class="label">Usage analytics (Pro)</div>
+      <div id="analyticsBody" class="sub" style="margin-top:10px">Loading…</div>
+    </div>
+  </section>
+
   <footer>LLMPool is free and open source (MIT). Your accounts, your keys, zero ban risk.<br>
   Free limits belong to each provider and can change — the counter above is an honest estimate, not a promise.<br>
   Disclosure: some “Get free key” links may become affiliate links — we may earn a commission only on new signups, at no extra cost to you; the price you pay never changes.</footer>
@@ -217,7 +248,7 @@ let state = null;
 document.querySelectorAll('nav button').forEach((btn) => {
   btn.onclick = () => {
     document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b === btn));
-    ['home', 'providers', 'connect'].forEach((name) =>
+    ['home', 'providers', 'connect', 'pro'].forEach((name) =>
       $('#screen-' + name).classList.toggle('hidden', name !== btn.dataset.screen));
     location.hash = btn.dataset.screen;
   };
@@ -230,12 +261,46 @@ if (location.hash) {
 const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'
   : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
 
+
+function renderLicense() {
+  const lic = state.license || { pro: false };
+  $('#licenseState').innerHTML = lic.pro
+    ? '<b>Pro is active</b> on this machine' + (lic.expiresAt ? ' until ' + new Date(lic.expiresAt).toLocaleDateString() : '') + '.'
+    : 'You are on the <b>Free</b> plan.';
+  $('#deactivateBtn').classList.toggle('hidden', !lic.pro);
+  $('#analyticsCard').classList.toggle('hidden', !lic.pro);
+  if (lic.pro) loadAnalytics();
+}
+async function loadAnalytics() {
+  try {
+    const a = await (await fetch('/api/analytics')).json();
+    if (!a.ok) { $('#analyticsBody').textContent = a.message; return; }
+    const rows = Object.entries(a.usageToday || {}).map(([id, u]) =>
+      `<div>${id}: ${u.requests} requests · ${fmt((u.promptTokens||0)+(u.completionTokens||0))} tokens</div>`).join('');
+    $('#analyticsBody').innerHTML = rows || 'No requests yet today.';
+  } catch { $('#analyticsBody').textContent = 'Could not load analytics.'; }
+}
+$('#activateBtn').onclick = async () => {
+  $('#licenseResult').textContent = 'Validating with Polar…';
+  const r = await fetch('/api/license/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: $('#licenseKey').value }) });
+  const out = await r.json();
+  $('#licenseResult').textContent = out.message || (out.ok ? 'Activated.' : 'Activation failed.');
+  if (out.ok) { $('#licenseKey').value = ''; await load(); }
+};
+$('#deactivateBtn').onclick = async () => {
+  await fetch('/api/license', { method: 'DELETE' });
+  $('#licenseResult').textContent = 'License key removed from this machine.';
+  await load();
+};
+
 async function load() {
   state = await (await fetch('/api/status')).json();
   render();
 }
 
 function render() {
+  renderLicense();
   $('#tokensToday').innerHTML = fmt(state.tokensAvailableToday) + ' <small>tokens</small>';
   $('#statRequests').textContent = state.requestsToday;
   $('#statUsed').textContent = fmt(state.tokensUsedToday);

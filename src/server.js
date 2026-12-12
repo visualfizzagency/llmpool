@@ -13,6 +13,7 @@ import { PROVIDERS } from './providers.js';
 import * as store from './store.js';
 import { routeChat, routeImage, validateKey, poolStatus, configuredProviders } from './router.js';
 import { anthropicToOpenAI, openAIToAnthropic, AnthropicStream } from './anthropic.js';
+import { activateLicense, licenseStatus, refreshLicense } from './license.js';
 
 const PORT = Number(process.env.LLMPOOL_PORT || 4141);
 const HOST = '127.0.0.1';
@@ -41,6 +42,7 @@ const ASSETS = {
 };
 
 store.load();
+refreshLicense().catch(() => {});
 
 function sendJson(res, status, data, headers = {}) {
   const body = JSON.stringify(data);
@@ -197,6 +199,7 @@ async function handleApi(req, res, url) {
       unifiedKey: store.unifiedKey(),
       baseUrl: `http://${HOST}:${PORT}/v1`,
       anthropicBaseUrl: `http://${HOST}:${PORT}`,
+      license: licenseStatus(),
     });
   }
   if (url.pathname === '/api/keys' && req.method === 'POST') {
@@ -217,6 +220,21 @@ async function handleApi(req, res, url) {
     const { providerId, enabled } = await readBody(req);
     store.setEnabled(providerId, Boolean(enabled));
     return sendJson(res, 200, { ok: true, providerId, enabled: Boolean(enabled) });
+  }
+  if (url.pathname === '/api/license/activate' && req.method === 'POST') {
+    const { key } = await readBody(req);
+    const result = await activateLicense(key);
+    return sendJson(res, result.ok ? 200 : 422, result);
+  }
+  if (url.pathname === '/api/license' && req.method === 'DELETE') {
+    store.removeLicense();
+    return sendJson(res, 200, { ok: true });
+  }
+  if (url.pathname === '/api/analytics' && req.method === 'GET') {
+    if (!licenseStatus().pro) {
+      return sendJson(res, 402, { ok: false, message: 'Usage analytics is a Pro feature. Activate your license key in the Pro tab.' });
+    }
+    return sendJson(res, 200, { ok: true, usageToday: store.usageToday(), activity: store.activity() });
   }
   if (url.pathname === '/api/test' && req.method === 'POST') {
     const started = Date.now();
@@ -249,7 +267,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(html);
     }
-    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'llmpool', version: '0.2.0' });
+    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'llmpool', version: '0.2.1' });
     if (url.pathname === '/v1/chat/completions' && req.method === 'POST') return await handleOpenAIChat(req, res);
     if (url.pathname === '/v1/messages' && req.method === 'POST') return await handleAnthropicMessages(req, res);
     if (url.pathname === '/v1/models' && req.method === 'GET') return handleModels(req, res);

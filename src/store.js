@@ -133,3 +133,22 @@ export function setEnabled(providerId, on) {
   save();
 }
 export const isEnabled = (providerId) => Boolean(load().enabled?.[providerId]);
+
+// Pro license key, encrypted like provider keys.
+export function setLicense(key, { expiresAt = null, benefitId = null } = {}) {
+  const c = load();
+  c.license = { box: encrypt(key), expiresAt, benefitId, validatedAt: new Date().toISOString() };
+  save();
+}
+export function getLicense() {
+  const entry = load().license;
+  if (!entry) return null;
+  try {
+    return { key: decrypt(entry.box), expiresAt: entry.expiresAt, benefitId: entry.benefitId, validatedAt: entry.validatedAt };
+  } catch { return null; }
+}
+export function removeLicense() {
+  const c = load();
+  delete c.license;
+  save();
+}
