@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLMPool — Free LLM API router</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="apple-touch-icon" href="/assets/logo-180.png">
+<style>
+  :root{
+    --accent:#6c5ce7; --accent-soft:rgba(108,92,231,.14);
+    --ink:#17141f; --muted:#6b6577; --line:rgba(23,20,31,.09);
+    --glass:rgba(255,255,255,.72); --ok:#0a9d6c; --warn:#d97706; --bad:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(108,92,231,.20), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(0,184,169,.16), transparent 55%),
+      linear-gradient(180deg,#f6f5fb,#eef0f7);
+    min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .logo{width:48px;height:48px;border-radius:14px;box-shadow:0 10px 28px rgba(108,92,231,.38);flex:none}
+  h1{background:linear-gradient(92deg,#17141f 30%,var(--accent) 75%,#00a693);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{font-size:24px;margin:0;letter-spacing:-.02em}
+  .tag{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .pill{margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);
+    padding:8px 14px;border-radius:999px;font-size:13px;backdrop-filter:blur(10px)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(10,157,108,.15)}
+  nav{display:flex;gap:8px;margin-bottom:20px}
+  nav button{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);
+    padding:10px 22px;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;color:var(--muted)}
+  nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:24px;
+    backdrop-filter:blur(14px);box-shadow:0 12px 40px rgba(23,20,31,.06);margin-bottom:16px}
+  .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  @media(max-width:760px){.hero{grid-template-columns:1fr}}
+  .label{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .bignum{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:6px 0 4px}
+  .bignum small{font-size:20px;color:var(--muted);font-weight:600}
+  .sub{color:var(--muted);font-size:14px;line-height:1.5}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:rgba(23,20,31,.05);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-all;flex:1;min-width:220px}
+  button.act{background:var(--accent);color:#fff;border:0;padding:11px 20px;border-radius:12px;
+    font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(108,92,231,.30)}
+  button.act:hover{filter:brightness(1.07)}
+  button.act:disabled{opacity:.55;cursor:wait}
+  button.ghost{background:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:12px;
+    font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+  .stat b{font-size:26px;display:block;letter-spacing:-.02em}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  .ticker{list-style:none;margin:14px 0 0;padding:0;font-size:13.5px}
+  .ticker li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);color:var(--muted)}
+  .ticker b{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .prov h3{margin:0;font-size:17px}
+  .badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+  .badge.on{background:rgba(10,157,108,.13);color:var(--ok)}
+  .facts{font-size:13.5px;color:var(--muted);line-height:1.65;margin:12px 0}
+  .facts b{color:var(--ink);font-weight:600}
+  .verdict{font-size:14px;line-height:1.55;background:rgba(255,255,255,.65);border:1px solid var(--line);
+    border-radius:12px;padding:11px 13px;margin-bottom:14px}
+  a.getkey{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;
+    text-decoration:none;font-weight:700;font-size:15px;padding:13px;border-radius:12px;margin-bottom:10px;
+    box-shadow:0 8px 20px rgba(108,92,231,.30)}
+  a.getkey:hover{filter:brightness(1.07)}
+  input.key{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px;
+    font-family:ui-monospace,Menlo,monospace;background:#fff;margin-bottom:10px}
+  .msg{font-size:13.5px;line-height:1.5;margin-top:10px;display:none}
+  .msg.ok{display:block;color:var(--ok)} .msg.bad{display:block;color:var(--bad)}
+  pre{background:#17141f;color:#e8e6f5;border-radius:14px;padding:16px;font-size:12.8px;line-height:1.65;
+    overflow-x:auto;margin:12px 0}
+  .tool h3{margin:0 0 4px;font-size:17px}
+  .hidden{display:none}
+  .tierhead{display:flex;align-items:baseline;gap:12px;margin:26px 2px 14px;flex-wrap:wrap}
+  .tierhead h2{font-size:20px;margin:0;letter-spacing:-.02em}
+  .tierhead .count{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+    padding:4px 11px;border-radius:999px}
+  .tierhead p{margin:0;color:var(--muted);font-size:13.5px;flex-basis:100%}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:flex-start}
+  .badge.q-excellent{background:rgba(108,92,231,.14);color:var(--accent)}
+  .badge.q-good{background:rgba(0,184,169,.14);color:#00897b}
+  .badge.q-experimental{background:rgba(217,119,6,.15);color:var(--warn)}
+  .badge.card{background:rgba(220,38,38,.10);color:var(--bad)}
+  .badge.train{background:rgba(217,119,6,.15);color:var(--warn)}
+  .badge.kind{background:rgba(23,20,31,.08);color:var(--ink)}
+  .warnbox{font-size:13px;line-height:1.55;background:rgba(217,119,6,.09);border:1px solid rgba(217,119,6,.35);
+    border-radius:12px;padding:11px 13px;margin-bottom:14px;color:#7c4a03}
+  .enable{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;
+    background:rgba(255,255,255,.65);border:1px solid var(--line);border-radius:12px;
+    padding:11px 13px;margin-bottom:12px;cursor:pointer}
+  .enable input{margin-top:2px;width:17px;height:17px;accent-color:var(--accent)}
+  input.key:disabled,button.act:disabled{opacity:.45;cursor:not-allowed}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px;line-height:1.7}
+
+  .card{transition:transform .18s ease,box-shadow .18s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 18px 48px rgba(23,20,31,.10)}
+  nav button{transition:all .15s ease} nav button:hover{color:var(--ink)}
+  button.act,a.getkey{background:linear-gradient(120deg,var(--accent),#4f7df9 55%,#00a693)}
+  .bignum{background:linear-gradient(92deg,var(--ink),var(--accent) 70%,#00a693);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bignum small{-webkit-text-fill-color:var(--muted)}
+  details.tut{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  details.tut summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--accent);list-style:none}
+  details.tut summary::-webkit-details-marker{display:none}
+  details.tut summary::before{content:"▸ ";} details.tut[open] summary::before{content:"▾ ";}
+  ol.steps{margin:12px 0 4px;padding-left:22px;line-height:1.75;font-size:14px;color:var(--ink)}
+  ol.steps li{margin-bottom:7px} ol.steps code{background:rgba(23,20,31,.07);padding:2px 7px;border-radius:6px;font-size:12.5px;word-break:break-all}
+  .mistake{background:rgba(217,119,6,.09);border:1px solid rgba(217,119,6,.32);border-radius:12px;
+    padding:10px 13px;font-size:13px;line-height:1.55;color:#7c4a03;margin-top:12px}
+  .verify{background:rgba(10,157,108,.09);border:1px solid rgba(10,157,108,.30);border-radius:12px;
+    padding:10px 13px;font-size:13px;line-height:1.55;color:#065f46;margin-top:10px}
+  .badge.img{background:linear-gradient(120deg,rgba(108,92,231,.16),rgba(0,184,169,.18));color:#4c3fd6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="/assets/logo.svg" alt="LLMPool logo" width="48" height="48">
+    <div>
+      <h1>LLMPool</h1>
+      <div class="tag">Every free model. One endpoint. Zero setup.</div>
+    </div>
+    <div class="pill"><span class="dot"></span><span id="statusPill">Pool is live</span></div>
+  </header>
+
+  <nav>
+    <button data-screen="home" class="active">Home</button>
+    <button data-screen="providers">Providers</button>
+    <button data-screen="connect">Connect</button>
+  </nav>
+
+  <!-- HOME -->
+  <section id="screen-home">
+    <div class="hero">
+      <div class="card">
+        <div class="label">Free tokens available today · estimate</div>
+        <div class="bignum" id="tokensToday">—</div>
+        <div class="sub" id="poolNote">Starter models are already on — no key needed.
+          Add two free keys and watch this number grow.</div>
+        <div class="row" style="margin-top:18px">
+          <button class="act" id="testBtn">▶&nbsp; Test my pool</button>
+          <span class="sub" id="testResult"></span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat"><b id="statRequests">0</b><span>requests today</span></div>
+          <div class="stat"><b id="statUsed">0</b><span>tokens used</span></div>
+          <div class="stat"><b id="statKeys">0</b><span>keys added</span></div>
+        </div>
+        <ul class="ticker" id="ticker"><li>No requests yet — press “Test my pool”.</li></ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Your LLMPool key</div>
+      <div class="row" style="margin:12px 0">
+        <div class="mono" id="unifiedKey">…</div>
+        <button class="ghost" data-copy="unifiedKey">Copy</button>
+      </div>
+      <div class="label">Base URL (OpenAI-compatible tools)</div>
+      <div class="row" style="margin-top:12px">
+        <div class="mono" id="baseUrl">…</div>
+        <button class="ghost" data-copy="baseUrl">Copy</button>
+      </div>
+      <p class="sub" style="margin:14px 0 0">No account. No login. Your keys are encrypted and never leave this machine.
+      Answers come from free models — every response names the model that served it.</p>
+    </div>
+    <div class="card">
+      <div class="label">Free images too 🖼</div>
+      <p class="sub" style="margin:10px 0 12px" id="imageNote">Your pool can also draw images — no extra setup.</p>
+      <div class="row">
+        <div class="mono" id="imageUrl">…</div>
+        <button class="ghost" data-copy="imageUrl">Copy</button>
+      </div>
+      <p class="sub" style="margin:12px 0 0">Point any OpenAI-compatible image tool at this address with your LLMPool key
+      and a <code>prompt</code>. Keyless lanes are slow (OVH 2/min, Pollinations 1 per 45s);
+      add a free Cloudflare key in Providers for ~170 FLUX images a day.</p>
+    </div>
+  </section>
+
+  <!-- PROVIDERS -->
+  <section id="screen-providers" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:18px">Grow your pool in two minutes</h3>
+      <p class="sub" style="margin:0">Starter models already work with no key. To unlock millions of free tokens:
+      tap <b>Get free key</b> on a provider, create the key on their page, paste it back here.
+      We test it live before saving — a wrong key never enters your pool.</p>
+      <p class="sub" id="catalogCount" style="margin:12px 0 0"></p>
+    </div>
+    <div id="providerTiers"></div>
+  </section>
+
+  <!-- CONNECT -->
+  <section id="screen-connect" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:18px">Connect your tool</h3>
+      <p class="sub" style="margin:0">Copy, paste, done. Your key and address are already filled in.
+      Keep a backup of any config you replace — deleting these lines returns your tool to normal.</p>
+    </div>
+    <div id="connectList"></div>
+  </section>
+
+  <footer>LLMPool is free and open source (MIT). Your accounts, your keys, zero ban risk.<br>
+  Free limits belong to each provider and can change — the counter above is an honest estimate, not a promise.<br>
+  Disclosure: some “Get free key” links may become affiliate links — we may earn a commission only on new signups, at no extra cost to you; the price you pay never changes.</footer>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let state = null;
+
+document.querySelectorAll('nav button').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('active', b === btn));
+    ['home', 'providers', 'connect'].forEach((name) =>
+      $('#screen-' + name).classList.toggle('hidden', name !== btn.dataset.screen));
+    location.hash = btn.dataset.screen;
+  };
+});
+if (location.hash) {
+  const target = document.querySelector(`nav button[data-screen="${location.hash.slice(1)}"]`);
+  if (target) target.click();
+}
+
+const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'
+  : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+
+async function load() {
+  state = await (await fetch('/api/status')).json();
+  render();
+}
+
+function render() {
+  $('#tokensToday').innerHTML = fmt(state.tokensAvailableToday) + ' <small>tokens</small>';
+  $('#statRequests').textContent = state.requestsToday;
+  $('#statUsed').textContent = fmt(state.tokensUsedToday);
+  $('#statKeys').textContent = state.keysAdded;
+  $('#unifiedKey').textContent = state.unifiedKey;
+  $('#baseUrl').textContent = state.baseUrl;
+  $('#imageUrl').textContent = state.baseUrl + '/images/generations';
+  const cf = (state.imageProviders || []).find((i) => i.id === 'cloudflare');
+  $('#imageNote').textContent = cf?.configured
+    ? 'Cloudflare key added — about 170 free FLUX images a day are in your pool.'
+    : 'Keyless image lanes are on. Add a free Cloudflare key in Providers for about 170 FLUX images a day.';
+  $('#poolNote').textContent = state.keysAdded === 0
+    ? 'Starter models are already on — no key needed. Add two free keys and watch this number grow.'
+    : `${state.keysAdded} key${state.keysAdded > 1 ? 's' : ''} added. Add more providers any time to grow the pool.`;
+
+  const ticker = $('#ticker');
+  ticker.innerHTML = state.activity.length
+    ? state.activity.slice(0, 6).map((a) => a.ok
+        ? `<li><b>${a.provider}</b><span>${a.model || ''}</span><span style="margin-left:auto">${(a.ms / 1000).toFixed(1)}s${a.switched ? ' · auto-switched' : ''}</span></li>`
+        : `<li><b>${a.provider}</b><span>${a.reason || 'failed'}</span><span style="margin-left:auto">skipped</span></li>`).join('')
+    : '<li>No requests yet — press “Test my pool”.</li>';
+
+  const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const tiers = [
+    ['S', 'Recommended', 'Start here — the best free lanes, suggested in this order.'],
+    ['A', 'Good', 'Solid extra capacity once the Recommended keys are in.'],
+    ['B', 'Experimental', 'Usable, but read the warning first. These join your pool only if you explicitly enable them.'],
+  ];
+  const counts = Object.fromEntries(tiers.map(([t]) => [t, state.providers.filter((p) => p.tier === t).length]));
+  $('#catalogCount').innerHTML =
+    `<b>${state.providers.length} providers</b> verified addable today — ` +
+    `${counts.S} Recommended · ${counts.A} Good · ${counts.B} Experimental. ` +
+    'Dead free tiers are not listed. Every card shows the real limit, card and training facts before you add anything.';
+
+  const cardBadge = (p) => p.cardRequired === true
+    ? '<span class="badge card">Card required</span>'
+    : p.cardRequired === 'unknown'
+      ? '<span class="badge train">Card: unclear</span>'
+      : '<span class="badge">No card</span>';
+  const trainBadge = (p) => p.trainsOnPrompts === true
+    ? '<span class="badge train">May train on prompts</span>'
+    : p.trainsOnPrompts === 'unknown'
+      ? '<span class="badge">Training: unknown</span>'
+      : '<span class="badge">No training</span>';
+
+  const providerCard = (p) => {
+    const wired = p.kind === 'chat' || p.kind === 'embeddings';
+    const needsEnable = p.tier === 'B' && !p.enabled;
+    const statusBadge = p.kind !== 'chat'
+      ? `<span class="badge kind">${esc(p.kindLabel)}</span>`
+      : p.keyless
+        ? '<span class="badge on">On · no key needed</span>'
+        : p.configured
+          ? '<span class="badge on">Key added ✓</span>'
+          : '<span class="badge">Free key</span>';
+    const actions = !wired
+      ? `${p.keyUrl ? `<a class="getkey" href="${p.keyUrl}" target="_blank" rel="noopener">↗&nbsp; Visit ${esc(p.name)}</a>` : ''}
+         <p class="sub" style="margin:0">Listed for honesty — LLMPool can't route chat through this one, so there's nothing to paste here.</p>`
+      : p.keyless && p.kind === 'chat'
+        ? ''
+        : `
+        ${p.keyUrl ? `<a class="getkey" href="${p.keyUrl}" target="_blank" rel="noopener">🔑&nbsp; Get free ${esc(p.name)} key ↗</a>` : ''}
+        ${p.tier === 'B' ? `
+        <label class="enable">
+          <input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="toggleEnable('${p.id}', this.checked)">
+          <span><b>Enable in my pool.</b> I read the warning above and want this Experimental provider in my routing chain.</span>
+        </label>` : ''}
+        ${p.needsAccountId ? `<input class="key" id="acct-${p.id}" placeholder="Paste your Cloudflare account ID" ${needsEnable ? 'disabled' : ''}>` : ''}
+        <input class="key" id="key-${p.id}" type="password" placeholder="Paste your ${esc(p.name)} key here" ${needsEnable ? 'disabled' : ''}>
+        <div class="row">
+          <button class="act" onclick="addKey('${p.id}')" ${needsEnable ? 'disabled' : ''}>Test &amp; add key</button>
+          ${p.configured && !p.keyless ? `<button class="ghost" onclick="removeKey('${p.id}')">Remove key</button>` : ''}
+        </div>
+        <div class="msg" id="msg-${p.id}"></div>`;
+    return `
+    <div class="card prov">
+      <div class="row" style="justify-content:space-between">
+        <h3>${esc(p.name)}</h3>
+        ${statusBadge}
+      </div>
+      <div class="badges">
+        <span class="badge q-${p.quality.toLowerCase()}">${esc(p.quality)}</span>
+        ${cardBadge(p)}${trainBadge(p)}
+        ${p.evalOnly ? '<span class="badge train">Evaluation only</span>' : ''}
+        ${['cloudflare','ovh','pollinations'].includes(p.id) ? '<span class="badge img">🖼 Free images</span>' : ''}
+        ${p.status === 'trial-credits' ? '<span class="badge train">Trial credits</span>' : ''}
+      </div>
+      <div class="facts">
+        <b>Free limit:</b> ${esc(p.limit)}<br>
+        ${p.kind === 'chat' ? `<b>Today:</b> ${p.requestsToday} requests · ${fmt(p.tokensToday)} tokens` : '<b>Not counted</b> in your chat token pool'}
+        ${p.coolingDown ? ' · <span style="color:var(--warn)">cooling down after hitting its limit</span>' : ''}
+      </div>
+      <div class="verdict">${esc(p.verdict)}</div>
+      ${p.warning ? `<div class="warnbox">⚠️ ${esc(p.warning)}</div>` : ''}
+      ${actions}
+    </div>`;
+  };
+
+  $('#providerTiers').innerHTML = tiers.map(([tier, title, blurb]) => `
+    <div class="tierhead">
+      <h2>${title}</h2><span class="count">${counts[tier]} providers</span>
+      <p>${blurb}</p>
+    </div>
+    <div class="grid">${state.providers.filter((p) => p.tier === tier).map(providerCard).join('')}</div>
+  `).join('');
+
+  const key = state.unifiedKey, base = state.baseUrl, root = state.anthropicBaseUrl;
+  const tools = [
+    { name: 'Claude Code', note: 'Anthropic\'s terminal coding agent, powered by your free pool.',
+      snippet: `export ANTHROPIC_BASE_URL="${root}"\nexport ANTHROPIC_API_KEY="${key}"\nclaude`,
+      steps: [
+        'Install Claude Code first if you have not: <code>npm install -g @anthropic-ai/claude-code</code> in a terminal.',
+        'Copy the setup block above and paste it into the <b>same terminal</b>, then press Enter. Nothing is saved permanently — it only affects this terminal window.',
+        'Claude Code starts. Type a question like <code>hello, which model are you?</code> and press Enter.',
+        'To use it again later, paste the same two <code>export</code> lines in a new terminal before running <code>claude</code>. To go back to normal Claude, just open a fresh terminal without them.',
+      ],
+      verify: 'A reply arrives and LLMPool Home shows the request in the live ticker, naming the free model that answered.',
+      mistake: 'Pasting the OpenAI base URL (ending in /v1) here. Claude Code needs the root address without /v1 — the block above already has it right.' },
+    { name: 'Codex', note: 'OpenAI\'s coding CLI, pointed at your pool.',
+      snippet: `[model_providers.llmpool]\nname = "LLMPool"\nbase_url = "${base}"\nenv_key = "LLMPOOL_KEY"\n\n[profiles.llmpool]\nmodel_provider = "llmpool"\nmodel = "llmpool/auto"`,
+      steps: [
+        'Install Codex if needed: <code>npm install -g @openai/codex</code>.',
+        'Open the file <code>~/.codex/config.toml</code> (create it if it does not exist) and paste the block above at the end. Save the file.',
+        `In your terminal run: <code>export LLMPOOL_KEY="${key}"</code>`,
+        'Start Codex with your pool: <code>codex -p llmpool</code>. Plain <code>codex</code> still uses your normal account.',
+      ],
+      verify: 'Codex answers and the LLMPool ticker shows the request.',
+      mistake: 'Forgetting the export line — Codex then says the API key is missing. The key lives in the terminal, not in the config file.' },
+    { name: 'Cursor', note: 'The AI code editor. Two fields in Settings, done.',
+      snippet: `Base URL:  ${base}\nAPI Key:   ${key}\nModel:     llmpool/auto`,
+      steps: [
+        'Open Cursor → <b>Settings</b> (gear icon) → <b>Models</b>.',
+        'Find <b>OpenAI API Key</b>, paste your LLMPool key, and switch it <b>on</b>.',
+        'Switch on <b>Override OpenAI Base URL</b> and paste the base URL above.',
+        'Click <b>Add model</b>, type <code>llmpool/auto</code>, and select it in the chat model picker.',
+      ],
+      verify: 'Open Cursor chat, pick llmpool/auto, ask anything — the reply comes from your pool.',
+      mistake: 'Leaving a paid model selected in the chat picker. Cursor only uses your pool when llmpool/auto is the chosen model.' },
+    { name: 'Cline', note: 'VS Code agent extension. Three fields, one minute.',
+      snippet: `Base URL:  ${base}\nAPI Key:   ${key}\nModel ID:  llmpool/auto`,
+      steps: [
+        'In VS Code, open the <b>Cline</b> panel and click the settings gear.',
+        'Set <b>API Provider</b> to <b>OpenAI Compatible</b>.',
+        'Paste the Base URL, API Key and Model ID from the block above into the three fields.',
+        'Click <b>Done</b>, then start a new task and ask Cline anything.',
+      ],
+      verify: 'Cline replies and the LLMPool ticker shows the request with the serving model named.',
+      mistake: 'Choosing "OpenAI" instead of "OpenAI Compatible" — the plain OpenAI option has no base-URL field.' },
+    { name: 'Roo Code', note: 'VS Code agent (Cline family). Same three fields.',
+      snippet: `Base URL:  ${base}\nAPI Key:   ${key}\nModel ID:  llmpool/auto`,
+      steps: [
+        'In VS Code, open <b>Roo Code</b> → settings gear → <b>Providers</b>.',
+        'Choose <b>OpenAI Compatible</b> as the API provider.',
+        'Paste Base URL, API Key and Model ID from the block above, then <b>Save</b>.',
+        'Start a task — Roo Code now thinks with your free pool.',
+      ],
+      verify: 'First reply arrives; check the LLMPool ticker to see which free model served it.',
+      mistake: 'Typing the model as "auto" — it must be exactly <code>llmpool/auto</code>.' },
+    { name: 'Continue', note: 'Open-source VS Code / JetBrains assistant.',
+      snippet: `models:\n  - name: LLMPool\n    provider: openai\n    model: llmpool/auto\n    apiBase: ${base}\n    apiKey: ${key}`,
+      steps: [
+        'Open Continue\'s config: click the Continue icon → gear → <b>Open config</b> (or edit <code>~/.continue/config.yaml</code>).',
+        'Paste the block above under <code>models:</code> (keep the indentation exactly as shown). Save.',
+        'Reload the editor window if Continue does not pick it up, then select <b>LLMPool</b> in the model dropdown.',
+        'Ask anything in Continue chat.',
+      ],
+      verify: 'The model picker shows LLMPool and replies arrive via your pool.',
+      mistake: 'Broken YAML indentation. If Continue shows a config error, re-paste the block without changing the spaces.' },
+    { name: 'Windsurf', note: 'Honest note: Windsurf does not allow custom OpenAI base URLs in its built-in chat, so it cannot use LLMPool directly today.',
+      snippet: `Base URL:  ${base}\nAPI Key:   ${key}\nModel:     llmpool/auto`,
+      steps: [
+        'Windsurf\'s Cascade chat only talks to Windsurf\'s own models — there is no base-URL setting to paste into.',
+        'Workaround that works today: install the <b>Cline</b> or <b>Roo Code</b> extension inside Windsurf (it is VS Code-based) and follow that tutorial above.',
+        'Your key and base URL are in the block above for any extension that accepts OpenAI Compatible settings.',
+      ],
+      verify: 'Through Cline/Roo inside Windsurf, replies arrive and appear in the LLMPool ticker.',
+      mistake: 'Searching Windsurf settings for a base URL — it does not exist; the extension route is the way.' },
+    { name: 'Aider', note: 'Terminal pair-programmer. One command in your project folder.',
+      snippet: `aider --openai-api-base ${base} \\\n  --openai-api-key ${key} \\\n  --model openai/llmpool/auto`,
+      steps: [
+        'Install Aider if needed: <code>pip install aider-chat</code>.',
+        'Open a terminal <b>inside your project folder</b> (the folder with your code).',
+        'Copy the command above, paste it, press Enter. Aider starts connected to your pool.',
+        'Ask Aider to explain or change code as usual. Ctrl+C exits.',
+      ],
+      verify: 'Aider answers in the terminal and the LLMPool ticker shows the requests.',
+      mistake: 'Dropping the <code>openai/</code> prefix on the model name — Aider needs <code>openai/llmpool/auto</code> exactly.' },
+  ];
+  $('#connectList').innerHTML = tools.map((t, i) => `
+    <div class="card tool">
+      <h3>${t.name}</h3>
+      <p class="sub" style="margin:0">${t.note}</p>
+      <pre id="snippet-${i}">${t.snippet.replace(/</g, '&lt;')}</pre>
+      <button class="ghost" data-copy="snippet-${i}">Copy setup</button>
+      <details class="tut" ${i === 0 ? 'open' : ''}>
+        <summary>Step-by-step tutorial</summary>
+        <ol class="steps">${t.steps.map((st) => `<li>${st}</li>`).join('')}</ol>
+        <div class="verify">✓ <b>Check it worked:</b> ${t.verify}</div>
+        <div class="mistake">⚠️ <b>Common mistake:</b> ${t.mistake}</div>
+      </details>
+    </div>`).join('');
+  bindCopy();
+}
+
+function bindCopy() {
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById(btn.dataset.copy).textContent.trim());
+      const old = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => (btn.textContent = old), 1400);
+    };
+  });
+}
+
+async function addKey(id) {
+  const input = document.getElementById('key-' + id);
+  const acct = document.getElementById('acct-' + id);
+  const msg = document.getElementById('msg-' + id);
+  msg.className = 'msg ok';
+  msg.textContent = 'Testing your key with a real request…';
+  const res = await fetch('/api/keys', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ providerId: id, apiKey: input.value, accountId: acct ? acct.value : null }),
+  });
+  const data = await res.json();
+  msg.className = 'msg ' + (data.ok ? 'ok' : 'bad');
+  msg.textContent = data.message;
+  if (data.ok) { input.value = ''; setTimeout(load, 1600); }
+}
+
+async function toggleEnable(id, on) {
+  await fetch('/api/enable', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ providerId: id, enabled: on }),
+  });
+  load();
+}
+
+async function removeKey(id) {
+  await fetch('/api/keys/' + id, { method: 'DELETE' });
+  load();
+}
+
+$('#testBtn').onclick = async () => {
+  const btn = $('#testBtn'), out = $('#testResult');
+  btn.disabled = true;
+  out.textContent = 'Asking your pool…';
+  const data = await (await fetch('/api/test', { method: 'POST' })).json();
+  btn.disabled = false;
+  out.innerHTML = data.ok
+    ? `✓ <b>${data.provider}</b> answered in ${(data.ms / 1000).toFixed(1)}s — “${data.reply.slice(0, 140)}”`
+    : '✗ ' + data.message;
+  load();
+};
+
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

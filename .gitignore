@@ -1,0 +1,4 @@
+dist/llmpool-*
+node_modules/
+.llmpool/
+*.log

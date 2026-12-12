@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LLMPool logo">
+  <defs>
+    <linearGradient id="pool" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6c5ce7"/>
+      <stop offset=".52" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#00b8a9"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="123" fill="url(#pool)"/>
+  <!-- model nodes -->
+  <polyline points="154,138 256,102 358,138" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/>
+  <g fill="#fff">
+    <circle cx="154" cy="138" r="23"/><circle cx="256" cy="102" r="29"/><circle cx="358" cy="138" r="23"/>
+  </g>
+  <g fill="#0096a0">
+    <circle cx="154" cy="138" r="10"/><circle cx="256" cy="102" r="13"/><circle cx="358" cy="138" r="10"/>
+  </g>
+  <!-- pool waves -->
+  <g fill="none" stroke="#fff" stroke-linecap="round">
+    <path d="M82 232c42-34 84-34 126 0s84 34 126 0 64-28 96-12" stroke-width="17"/>
+    <path d="M82 302c42-34 84-34 126 0s84 34 126 0 64-28 96-12" stroke-width="15" stroke-opacity=".82"/>
+    <path d="M82 372c42-34 84-34 126 0s84 34 126 0 64-28 96-12" stroke-width="13" stroke-opacity=".62"/>
+  </g>
+</svg>

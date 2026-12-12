@@ -1,0 +1,25 @@
+{
+  "bin": {
+    "llmpool": "src/server.js"
+  },
+  "description": "LLMPool \u2014 Free LLM API router. Every free model, one endpoint.",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "free-llm",
+    "llm-router",
+    "claude-code",
+    "openai-compatible",
+    "ai-gateway",
+    "api-router"
+  ],
+  "license": "MIT",
+  "name": "llmpool",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/smoke.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}
