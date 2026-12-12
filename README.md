@@ -13,6 +13,13 @@ not a stacked theoretical headline.
 
 ## Quick start
 
+**Desktop app (recommended):** download for Windows, macOS or Linux from
+[Releases](https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.0),
+run it, and the dashboard opens. Builds are unsigned for now — Windows:
+SmartScreen → "More info" → "Run anyway"; macOS: right-click → "Open".
+
+**From source:**
+
 ```bash
 node src/server.js
 # Dashboard:  http://127.0.0.1:4141
