@@ -134,17 +134,50 @@ export function setEnabled(providerId, on) {
 }
 export const isEnabled = (providerId) => Boolean(load().enabled?.[providerId]);
 
-// Pro license key, encrypted like provider keys.
-export function setLicense(key, { expiresAt = null, benefitId = null } = {}) {
+// Stable per-installation id. The license activation is bound to it
+// (via a hashed fingerprint sent to Polar), so a license cache copied
+// to another installation does not validate there.
+export function deviceId() {
   const c = load();
-  c.license = { box: encrypt(key), expiresAt, benefitId, validatedAt: new Date().toISOString() };
+  if (!c.deviceId) {
+    c.deviceId = randomBytes(16).toString('hex');
+    save();
+  }
+  return c.deviceId;
+}
+
+// Pro license, encrypted as one AES-256-GCM payload: key, Polar
+// activation id, expiry and last-validation time are all inside the
+// authenticated box, so editing config.json (e.g. pushing validatedAt
+// or expiresAt into the future) fails decryption and Pro turns off.
+export function setLicense({ key, activationId = null, expiresAt = null, benefitId = null, displayKey = null }) {
+  const c = load();
+  c.license = {
+    box: encrypt(JSON.stringify({
+      v: 2, key, activationId, expiresAt, benefitId, displayKey,
+      deviceId: deviceId(), validatedAt: new Date().toISOString(),
+    })),
+  };
   save();
 }
 export function getLicense() {
   const entry = load().license;
   if (!entry) return null;
   try {
-    return { key: decrypt(entry.box), expiresAt: entry.expiresAt, benefitId: entry.benefitId, validatedAt: entry.validatedAt };
+    const plain = decrypt(entry.box);
+    let payload;
+    try { payload = JSON.parse(plain); } catch { payload = null; }
+    if (payload?.v === 2) {
+      if (payload.deviceId !== deviceId()) return null; // copied cache
+      return payload;
+    }
+    // Legacy format (pre-activation): plain key in the box, metadata
+    // alongside. refreshLicense() upgrades it on the next check.
+    return {
+      key: plain, activationId: null,
+      expiresAt: entry.expiresAt, benefitId: entry.benefitId,
+      validatedAt: entry.validatedAt, displayKey: null,
+    };
   } catch { return null; }
 }
 export function removeLicense() {
@@ -152,3 +185,11 @@ export function removeLicense() {
   delete c.license;
   save();
 }
+// One-line explanation shown in the Pro tab after an automatic
+// downgrade to Free (subscription ended, device limit, ...).
+export function setLicenseNotice(message) {
+  const c = load();
+  if (message) c.licenseNotice = message; else delete c.licenseNotice;
+  save();
+}
+export const licenseNotice = () => load().licenseNotice || null;

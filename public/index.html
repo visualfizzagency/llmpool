@@ -218,7 +218,7 @@
         <a class="ghost" style="text-decoration:none" href="https://buy.polar.sh/polar_cl_ERX3iw9a6jUiBnHBUE2D2VcLVauO7HIUECGrw2LRTRG" target="_blank" rel="noopener">Get Pro Yearly — $19/yr</a>
       </div>
       <p class="sub" style="margin:14px 0 0">After checkout, Polar emails your <b>license key</b>.
-      Paste it below to activate Pro on this machine. The key is stored encrypted, like your provider keys.</p>
+      Paste it below to activate Pro on this machine. One key works on up to <b>3 devices</b>; removing it here frees the slot for another machine. The key is stored encrypted and never shown again. If the subscription ends, Pro turns off and you return to Free automatically.</p>
     </div>
     <div class="card" id="licenseCard">
       <div class="label">Activate Pro</div>
@@ -265,9 +265,9 @@ const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'
 function renderLicense() {
   const lic = state.license || { pro: false };
   $('#licenseState').innerHTML = lic.pro
-    ? '<b>Pro is active</b> on this machine' + (lic.expiresAt ? ' until ' + new Date(lic.expiresAt).toLocaleDateString() : '') + '.'
-    : 'You are on the <b>Free</b> plan.';
-  $('#deactivateBtn').classList.toggle('hidden', !lic.pro);
+    ? '<b>Pro is active</b> on this machine (key ' + (lic.displayKey || '****') + ')' + (lic.expiresAt ? ' until ' + new Date(lic.expiresAt).toLocaleDateString() : '') + '.'
+    : 'You are on the <b>Free</b> plan.' + (lic.notice ? ' ' + lic.notice : lic.reason === 'expired' ? ' Your Pro subscription has expired.' : lic.reason === 'recheck-needed' ? ' Pro needs an internet check to continue — reconnect and restart LLMPool.' : '');
+  $('#deactivateBtn').classList.toggle('hidden', !lic.hasLicense);
   $('#analyticsCard').classList.toggle('hidden', !lic.pro);
   if (lic.pro) loadAnalytics();
 }
@@ -281,7 +281,7 @@ async function loadAnalytics() {
   } catch { $('#analyticsBody').textContent = 'Could not load analytics.'; }
 }
 $('#activateBtn').onclick = async () => {
-  $('#licenseResult').textContent = 'Validating with Polar…';
+  $('#licenseResult').textContent = 'Activating this device with Polar…';
   const r = await fetch('/api/license/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ key: $('#licenseKey').value }) });
   const out = await r.json();
@@ -289,8 +289,9 @@ $('#activateBtn').onclick = async () => {
   if (out.ok) { $('#licenseKey').value = ''; await load(); }
 };
 $('#deactivateBtn').onclick = async () => {
-  await fetch('/api/license', { method: 'DELETE' });
-  $('#licenseResult').textContent = 'License key removed from this machine.';
+  $('#licenseResult').textContent = 'Removing and freeing this device slot…';
+  const out = await (await fetch('/api/license', { method: 'DELETE' })).json();
+  $('#licenseResult').textContent = out.message || 'License key removed.';
   await load();
 };
 

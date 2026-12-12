@@ -14,7 +14,7 @@ not a stacked theoretical headline.
 ## Quick start
 
 **Desktop app (recommended):** download for Windows, macOS or Linux from
-[Releases](https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.0),
+[Releases](https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.2),
 run it, and the dashboard opens. Builds are unsigned for now — Windows:
 SmartScreen → "More info" → "Run anyway"; macOS: right-click → "Open".
 
@@ -101,9 +101,9 @@ commission only on new signups, at no extra cost to you; the price you
 pay never changes. Affiliate status never changes a provider's tier,
 ranking, quota, or warning label.
 
-## LLMPool Pro (planned, via Polar — not live yet)
+## LLMPool Pro (via Polar)
 
-**LLMPool Pro — $2.99/month or $19/year (proposed pricing).**
+**LLMPool Pro — $2.99/month or $19/year.**
 The router stays free forever. Pro is for people who want the pool to
 stay current and effortless:
 
@@ -116,10 +116,13 @@ stay current and effortless:
 - **Priority support** — faster answers when a provider changes its
   limits or a tool config breaks.
 
-How it will work: subscribe through Polar checkout, receive a license
-key automatically, paste it into LLMPool to unlock Pro. Manage or cancel
-anytime in the Polar customer portal. Free features are never removed
-or paywalled.
+How it works: subscribe through Polar checkout, receive a license key
+automatically, paste it into LLMPool's Pro tab to unlock Pro. One key
+activates on up to **3 devices**; removing the key in the app frees
+that device's slot. LLMPool re-checks the key with Polar daily (7-day
+offline grace); if the subscription ends, Pro turns off and you return
+to Free automatically. Manage or cancel anytime in the Polar customer
+portal. Free features are never removed or paywalled.
 
 ## Roadmap
 

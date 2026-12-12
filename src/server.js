@@ -13,7 +13,7 @@ import { PROVIDERS } from './providers.js';
 import * as store from './store.js';
 import { routeChat, routeImage, validateKey, poolStatus, configuredProviders } from './router.js';
 import { anthropicToOpenAI, openAIToAnthropic, AnthropicStream } from './anthropic.js';
-import { activateLicense, licenseStatus, refreshLicense } from './license.js';
+import { activateLicense, deactivateLicense, licenseStatus, refreshLicense } from './license.js';
 
 const PORT = Number(process.env.LLMPOOL_PORT || 4141);
 const HOST = '127.0.0.1';
@@ -43,6 +43,9 @@ const ASSETS = {
 
 store.load();
 refreshLicense().catch(() => {});
+// Keep checking while the app stays open: a cancelled subscription
+// must turn Pro off without waiting for a restart.
+setInterval(() => refreshLicense().catch(() => {}), 3600 * 1000).unref();
 
 function sendJson(res, status, data, headers = {}) {
   const body = JSON.stringify(data);
@@ -227,8 +230,7 @@ async function handleApi(req, res, url) {
     return sendJson(res, result.ok ? 200 : 422, result);
   }
   if (url.pathname === '/api/license' && req.method === 'DELETE') {
-    store.removeLicense();
-    return sendJson(res, 200, { ok: true });
+    return sendJson(res, 200, await deactivateLicense());
   }
   if (url.pathname === '/api/analytics' && req.method === 'GET') {
     if (!licenseStatus().pro) {
