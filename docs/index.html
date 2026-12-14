@@ -4,131 +4,207 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLMPool — Every free AI model. One endpoint. Zero setup.</title>
-<meta name="description" content="Pool 38 verified free LLM providers behind one local endpoint for Claude Code, Codex, Cursor and more. Free and open source. Windows, Mac, Linux.">
+<meta name="description" content="Pool 38 verified free LLM providers behind one local endpoint for Claude Desktop, Claude Code, Codex, Cursor and more. Free and open source. Windows, Mac, Linux.">
 <meta property="og:title" content="LLMPool — Every free AI model. One endpoint. Zero setup.">
 <meta property="og:description" content="38 verified free LLM providers, pooled on your machine. Router free forever. Pro $2.99/mo or $19/year.">
 <meta property="og:image" content="assets/og.png">
 <link rel="icon" href="assets/logo.png">
 <style>
-:root{--bg:#070b22;--bg2:#0b1233;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--text:#f4f7ff;--muted:#aab6d3;--teal:#5eead4;--blue:#60a5fa;--amber:#fbbf24;--grad:linear-gradient(92deg,#6366f1,#0ea5b7)}
+:root{--bg:#060816;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);--line:rgba(255,255,255,.1);--text:#f5f7ff;--muted:#a7b2cf;--dim:#7c89ab;--teal:#5eead4;--violet:#818cf8;--amber:#fbbf24;--grad:linear-gradient(92deg,#6366f1,#0ea5b7);--r:22px}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 520px at 12% -5%,rgba(99,102,241,.38),transparent 60%),radial-gradient(900px 560px at 92% 8%,rgba(14,165,183,.30),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2) 55%,#06101f);color:var(--text);line-height:1.6}
-a{color:inherit;text-decoration:none}.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
-nav{display:flex;align-items:center;gap:14px;padding:20px 0}
-nav img{width:44px;height:44px;border-radius:12px}nav .name{font-weight:900;font-size:22px;letter-spacing:-.02em}
-nav .links{margin-left:auto;display:flex;gap:24px;color:var(--muted);font-weight:600;font-size:15px}
-nav .links a:hover{color:#fff}
-.btn{display:inline-block;padding:13px 24px;border-radius:14px;font-weight:800;background:var(--grad);color:#fff;box-shadow:0 12px 32px rgba(56,120,246,.35);transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none}
-.hero{text-align:center;padding:64px 0 30px}
-.pill{display:inline-block;padding:7px 16px;border:1px solid var(--line);border-radius:999px;color:var(--teal);font-weight:700;font-size:14px;background:rgba(94,234,212,.07)}
-h1{font-size:clamp(42px,7vw,76px);line-height:1.04;letter-spacing:-.035em;font-weight:900;margin:26px auto 20px;max-width:900px}
-h1 .t{color:var(--teal)}
-.sub{color:var(--muted);font-size:clamp(17px,2.4vw,21px);max-width:760px;margin:0 auto 34px}
-.dl{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.small{color:#7e8cab;font-size:14px;margin-top:16px}
-.shot{margin:52px auto 10px;max-width:980px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,0,0,.55)}
-.shot img{width:100%;display:block}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:56px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 18px;text-align:center}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 520px at 10% -5%,rgba(99,102,241,.35),transparent 60%),radial-gradient(900px 560px at 95% 5%,rgba(14,165,183,.28),transparent 60%),linear-gradient(180deg,#070b22,#0a1130 55%,#050d1c);z-index:-2}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;z-index:-1;animation:drift 14s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:#4f46e5;top:12%;left:-120px}.orb.b{width:300px;height:300px;background:#0e7490;top:55%;right:-110px;animation-delay:-6s}
+@keyframes drift{to{transform:translate(60px,50px) scale(1.15)}}
+a{color:inherit;text-decoration:none}.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.hero .reveal{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero .reveal:nth-child(2){animation-delay:.08s}.hero .reveal:nth-child(3){animation-delay:.16s}.hero .reveal:nth-child(4){animation-delay:.24s}.hero .reveal:nth-child(5){animation-delay:.32s}.hero .reveal:nth-child(6){animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.orb,.marquee-track{animation:none!important}}
+nav{position:sticky;top:14px;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 18px;margin-top:14px;background:rgba(10,14,38,.72);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
+nav img{width:38px;height:38px;border-radius:10px}nav .name{font-weight:900;font-size:20px;letter-spacing:-.02em}
+nav .ver{font-size:12px;color:var(--teal);border:1px solid rgba(94,234,212,.4);padding:2px 9px;border-radius:999px;font-weight:700}
+nav .links{margin-left:auto;display:flex;gap:22px;color:var(--muted);font-weight:600;font-size:15px}
+nav .links a:hover{color:#fff}nav .btn{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:14px;font-weight:800;background:var(--grad);color:#fff;box-shadow:0 12px 32px rgba(56,120,246,.35);transition:transform .18s,box-shadow .18s;border:1px solid transparent;cursor:pointer;font-size:16px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(56,120,246,.45)}
+.btn.ghost{background:var(--panel2);border-color:var(--line);box-shadow:none}
+.btn.small{padding:9px 18px;font-size:14.5px;border-radius:11px}
+.hero{text-align:center;padding:76px 0 26px}
+.pill{display:inline-block;padding:7px 16px;border:1px solid var(--line);border-radius:999px;color:var(--teal);font-weight:700;font-size:14px;background:rgba(94,234,212,.07);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{border-color:rgba(94,234,212,.55)}}
+h1{font-size:clamp(42px,7vw,78px);line-height:1.03;letter-spacing:-.035em;font-weight:900;margin:26px auto 20px;max-width:920px}
+h1 .t{background:linear-gradient(92deg,var(--teal),#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:clamp(17px,2.4vw,21px);max-width:780px;margin:0 auto 34px}
+.dl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.small{color:var(--dim);font-size:14px;margin-top:16px}
+.shot{margin:54px auto 8px;max-width:1000px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,0,0,.55);transition:transform .4s}
+.shot:hover{transform:translateY(-4px) scale(1.005)}.shot img{width:100%;display:block}
+.marquee{overflow:hidden;margin:44px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;gap:12px;width:max-content;animation:scroll 38s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.chip{padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-weight:700;font-size:14.5px;white-space:nowrap}
+.chip b{color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:44px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 18px;text-align:center;transition:transform .25s,border-color .25s}
+.stat:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.45)}
 .stat b{font-size:36px;letter-spacing:-.03em;display:block}.stat span{color:var(--muted);font-size:14.5px}
-section{padding:64px 0 8px}h2{font-size:clamp(30px,4.5vw,44px);letter-spacing:-.03em;line-height:1.12;margin-bottom:14px}
-.lead{color:var(--muted);max-width:720px;font-size:18px;margin-bottom:36px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+section{padding:72px 0 8px}
+.eyebrow{color:var(--teal);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin-bottom:10px}
+h2{font-size:clamp(30px,4.5vw,46px);letter-spacing:-.03em;line-height:1.12;margin-bottom:14px}
+.lead{color:var(--muted);max-width:740px;font-size:18px;margin-bottom:34px}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;grid-column:span 2;transition:transform .25s,border-color .25s,background .25s}
+.card:hover{transform:translateY(-4px);border-color:rgba(129,140,248,.55);background:var(--panel2)}
+.card.wide{grid-column:span 3}.card.hero-card{grid-column:span 4;background:linear-gradient(135deg,rgba(99,102,241,.22),rgba(14,165,183,.14));border-color:rgba(129,140,248,.4)}
 .card h3{font-size:19px;margin-bottom:9px}.card p{color:var(--muted);font-size:15.5px}
 .ico{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;font-size:22px;margin-bottom:18px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
-.step{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
-.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--grad);font-weight:900;margin-bottom:16px}
-.step h3{margin-bottom:8px}.step p{color:var(--muted);font-size:15.5px}
 code{background:rgba(94,234,212,.1);color:var(--teal);padding:2px 8px;border-radius:7px;font-size:.92em;word-break:break-all}
-.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.tier{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
-.tier b{font-size:40px;letter-spacing:-.03em}.tier h3{color:var(--teal);margin:4px 0 8px}.tier p{color:var(--muted);font-size:15.5px}
-.price{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:880px}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:36px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.fbtn{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;cursor:pointer;font-size:14.5px;transition:all .2s;font-family:inherit}
+.fbtn:hover{color:#fff;border-color:rgba(94,234,212,.5)}
+.fbtn.active{background:var(--grad);color:#fff;border-color:transparent}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .25s,border-color .25s,opacity .3s}
+.pcard:hover{transform:translateY(-3px);border-color:rgba(94,234,212,.45)}
+.pcard.hide{display:none}
+.pcard .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pcard h3{font-size:16.5px;line-height:1.3}
+.tier{font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tier.S{background:rgba(94,234,212,.15);color:var(--teal);border:1px solid rgba(94,234,212,.45)}
+.tier.A{background:rgba(129,140,248,.15);color:#a5b4fc;border:1px solid rgba(129,140,248,.45)}
+.tier.B{background:rgba(251,191,36,.13);color:var(--amber);border:1px solid rgba(251,191,36,.45)}
+.pcard p{color:var(--muted);font-size:13.5px}
+.count{color:var(--dim);font-size:14px;margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative;transition:transform .25s,border-color .25s}
+.step:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.45)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--grad);font-weight:900;margin-bottom:16px}
+.step h3{margin-bottom:8px;font-size:17.5px}.step p{color:var(--muted);font-size:15px}
+.tut{background:linear-gradient(135deg,rgba(99,102,241,.18),rgba(14,165,183,.1));border:1px solid rgba(129,140,248,.4);border-radius:28px;padding:38px}
+.tut .steps{margin:26px 0}
+#tutorial-video{aspect-ratio:16/9;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
+#tutorial-video .play{width:72px;height:72px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:28px;color:#fff;animation:pulse 2.4s ease-in-out infinite}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:36px;transition:transform .25s}
+.plan:hover{transform:translateY(-4px)}
 .plan.pro{border-color:rgba(251,191,36,.55);background:linear-gradient(180deg,rgba(251,191,36,.09),rgba(255,255,255,.04));position:relative}
 .tag{position:absolute;top:-14px;right:26px;background:var(--amber);color:#1a1400;font-weight:900;font-size:13px;padding:5px 14px;border-radius:999px}
 .plan h3{font-size:22px}.amount{font-size:52px;font-weight:900;letter-spacing:-.035em;margin:10px 0 2px}
 .amount small{font-size:17px;color:var(--muted);font-weight:600}
 .plan ul{list-style:none;padding:0;margin:22px 0 28px;color:var(--muted)}
 .plan li{padding:7px 0 7px 28px;position:relative}.plan li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:900}
-.plan .btn{display:block;text-align:center}
-details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-bottom:12px}
+.plan .btn{display:flex;justify-content:center;margin-bottom:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-bottom:12px;transition:border-color .2s}
+details:hover{border-color:rgba(94,234,212,.4)}
 summary{font-weight:800;cursor:pointer;font-size:17px}details p{color:var(--muted);margin-top:10px}
-footer{border-top:1px solid var(--line);margin-top:80px;padding:36px 0 48px;color:#7e8cab;font-size:14.5px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.cta{text-align:center;background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(14,165,183,.16));border:1px solid rgba(129,140,248,.45);border-radius:28px;padding:56px 30px;margin-top:72px}
+footer{border-top:1px solid var(--line);margin-top:72px;padding:36px 0 48px;color:var(--dim);font-size:14.5px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 footer img{width:30px;height:30px;border-radius:8px}
-@media(max-width:820px){.grid,.steps,.tiers,.price{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}nav .links{display:none}}
+@media(max-width:960px){.pgrid{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.card,.card.wide{grid-column:span 3}.card.hero-card{grid-column:span 6}}
+@media(max-width:680px){nav .links{display:none}.stats{grid-template-columns:repeat(2,1fr)}.pgrid{grid-template-columns:repeat(2,1fr)}.steps,.price{grid-template-columns:1fr}.card,.card.wide,.card.hero-card{grid-column:span 6}.tut{padding:24px}.hero{padding-top:48px}}
 </style>
 </head>
 <body>
+<div class="orb a"></div><div class="orb b"></div>
 <div class="wrap">
 <nav>
-  <img src="assets/logo.png" alt="LLMPool logo"><span class="name">LLMPool</span>
-  <div class="links"><a href="#features">Features</a><a href="#providers">Providers</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://github.com/visualfizzagency/llmpool">GitHub</a></div>
+  <img src="assets/logo.png" alt="LLMPool logo"><span class="name">LLMPool</span><span class="ver">v0.2.3</span>
+  <div class="links"><a href="#features">Features</a><a href="#providers">Providers</a><a href="#tutorial">Tutorial</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://github.com/visualfizzagency/llmpool">GitHub</a></div>
+  <a class="btn small" style="margin-left:18px" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe">Download</a>
 </nav>
 
 <header class="hero">
-  <span class="pill">Free &amp; open source · MIT · v0.2.3</span>
-  <h1>Every free AI model.<br><span class="t">One endpoint.</span> Zero setup.</h1>
-  <p class="sub">LLMPool pools <strong>38 verified free LLM providers</strong> behind one local endpoint for Claude&nbsp;Code, Codex, Cursor, Cline and any OpenAI-compatible tool. Install it — it already works, with zero keys.</p>
-  <div class="dl">
-    <a class="btn" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe">Download for Windows</a>
+  <span class="pill reveal">Free &amp; open source · MIT · v0.2.3</span>
+  <h1 class="reveal">Every free AI model.<br><span class="t">One endpoint.</span> Zero setup.</h1>
+  <p class="sub reveal">LLMPool pools <strong>38 verified free LLM providers</strong> behind one local endpoint for Claude&nbsp;Desktop, Claude&nbsp;Code, Codex, Cursor, Cline and any OpenAI-compatible tool. Install it — it already works, with zero keys.</p>
+  <div class="dl reveal">
+    <a class="btn" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe">⬇ Download for Windows</a>
     <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-macos-arm64">macOS (Apple Silicon)</a>
     <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-macos-x64">macOS (Intel)</a>
     <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-linux-x64">Linux</a>
   </div>
-  <p class="small">No account. No login. No Docker. Builds are unsigned for now — Windows: SmartScreen → “More info” → “Run anyway”; macOS: right-click → “Open”.</p>
-  <div class="shot"><img src="assets/dashboard-home.png" alt="LLMPool dashboard showing the free-token estimate and Test my pool button"></div>
+  <p class="small reveal">No account. No login. No Docker. Builds are unsigned for now — Windows: SmartScreen → “More info” → “Run anyway”; macOS: right-click → “Open”.</p>
+  <div class="shot reveal"><img src="assets/dashboard-home.png" alt="LLMPool dashboard showing the free-token estimate and Test my pool button"></div>
 </header>
 
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
 <div class="stats">
-  <div class="stat"><b>38</b><span>verified free providers</span></div>
-  <div class="stat"><b>~1.27M</b><span>keyless tokens/day, capped estimate*</span></div>
-  <div class="stat"><b>0</b><span>keys needed to start</span></div>
-  <div class="stat"><b>100%</b><span>local — keys never leave your machine</span></div>
+  <div class="stat reveal"><b data-count="38">0</b><span>verified free providers</span></div>
+  <div class="stat reveal"><b>~1.27M</b><span>keyless tokens/day, capped estimate*</span></div>
+  <div class="stat reveal"><b data-count="0">0</b><span>keys needed to start</span></div>
+  <div class="stat reveal"><b><span data-count="100">0</span>%</b><span>local — keys never leave your machine</span></div>
 </div>
 
 <section id="features">
-  <h2>Honest by design</h2>
-  <p class="lead">Answers come from free models — not Claude, not a GPT subscription — and every response names the model that served it. No stacked theoretical headlines.</p>
-  <div class="grid">
-    <div class="card"><div class="ico">⚡</div><h3>Works before you add anything</h3><p>Keyless starter models answer from the first request. Add two free keys in two minutes and watch the pool grow.</p></div>
-    <div class="card"><div class="ico">🔀</div><h3>Automatic failover</h3><p>Rate limit, server error or a slow provider? LLMPool switches to the next lane automatically — fast, with a capped retry budget. No 90-second hangs.</p></div>
-    <div class="card"><div class="ico">🔒</div><h3>Your keys stay yours</h3><p>Keys are encrypted with AES-256-GCM on your machine and the server binds <code>127.0.0.1</code> only. Your accounts, your quota, zero ban risk.</p></div>
-    <div class="card"><div class="ico">🧩</div><h3>Every tool you already use</h3><p>Copy-paste setup plus step-by-step tutorials for Claude Code, Codex, Cursor, Cline, Roo Code, Continue, Windsurf and Aider.</p></div>
-    <div class="card"><div class="ico">🖼️</div><h3>Free images too</h3><p><code>POST /v1/images/generations</code> draws through the free image lanes — about 170 FLUX images a day with a free Cloudflare key.</p></div>
-    <div class="card"><div class="ico">✅</div><h3>Provider cards tell the truth</h3><p>Every card shows the real free limit, whether a card is required, and whether prompts may be used for training — before you sign up anywhere.</p></div>
+  <p class="eyebrow reveal">Features</p>
+  <h2 class="reveal">Honest by design</h2>
+  <p class="lead reveal">Answers come from free models — not Claude, not a GPT subscription — and every response names the model that served it. No stacked theoretical headlines.</p>
+  <div class="bento">
+    <div class="card hero-card reveal"><div class="ico">⚡</div><h3>Works before you add anything</h3><p>Keyless starter models answer from the first request — no signup, no key hunting. Add two free keys in two minutes and watch the pool grow, with every key tested live before it is saved.</p></div>
+    <div class="card reveal"><div class="ico">🔀</div><h3>Automatic failover</h3><p>Rate limit, server error or a slow provider? LLMPool switches to the next lane automatically — fast, with a capped retry budget. No 90-second hangs.</p></div>
+    <div class="card reveal"><div class="ico">🔒</div><h3>Your keys stay yours</h3><p>Keys are encrypted with AES-256-GCM on your machine and the server binds <code>127.0.0.1</code> only. Your accounts, your quota, zero ban risk.</p></div>
+    <div class="card reveal"><div class="ico">🧩</div><h3>Every tool you already use</h3><p>Copy-paste setup plus step-by-step tutorials for Claude Desktop, Claude Code, Codex, Cursor, Cline, Roo Code, Continue, Windsurf and Aider.</p></div>
+    <div class="card reveal"><div class="ico">🖼️</div><h3>Free images too</h3><p><code>POST /v1/images/generations</code> draws through the free image lanes — about 170 FLUX images a day with a free Cloudflare key.</p></div>
+    <div class="card wide reveal"><div class="ico">✅</div><h3>Provider cards tell the truth</h3><p>Every card shows the real free limit, whether a card is required, and whether prompts may be used for training — before you sign up anywhere.</p></div>
+    <div class="card wide reveal"><div class="ico">🎯</div><h3>One endpoint, one model name</h3><p><code>http://127.0.0.1:4141/v1</code> with model <code>llmpool/auto</code> — that is the whole integration, for every tool.</p></div>
   </div>
 </section>
 
 <section id="providers">
-  <h2>38 providers, three honest tiers</h2>
-  <p class="lead">Dead free tiers are never listed as addable, and a wrong key never enters your pool — LLMPool tests every key live before saving it.</p>
-  <div class="tiers">
-    <div class="tier"><b>12</b><h3>Recommended</h3><p>Groq, Gemini, NVIDIA, Z.ai, OpenRouter, Cloudflare and more — the best free lanes, suggested in order.</p></div>
-    <div class="tier"><b>15</b><h3>Good</h3><p>Solid free tiers worth adding once your Recommended lanes are in.</p></div>
-    <div class="tier"><b>11</b><h3>Experimental</h3><p>Behind warning labels and an explicit opt-in — you read the catch before they join your pool.</p></div>
+  <p class="eyebrow reveal">Providers</p>
+  <h2 class="reveal">38 providers, three honest tiers</h2>
+  <p class="lead reveal">Sorted best-first. Dead free tiers are never listed as addable, and a wrong key never enters your pool — LLMPool tests every key live before saving it.</p>
+  <div class="filters reveal" role="tablist" aria-label="Filter providers by tier">
+    <button class="fbtn active" data-filter="all">All 38</button>
+    <button class="fbtn" data-filter="S">⭐ Recommended · 12</button>
+    <button class="fbtn" data-filter="A">Good · 15</button>
+    <button class="fbtn" data-filter="B">Experimental · 11</button>
   </div>
-  <div class="shot"><img src="assets/dashboard-providers.png" alt="LLMPool Providers screen with honest free-limit cards"></div>
+  <p class="count" id="pcount"></p>
+  <div class="pgrid" id="pgrid"></div>
+  <div class="shot reveal"><img src="assets/dashboard-providers.png" alt="LLMPool Providers screen with honest free-limit cards"></div>
+</section>
+
+<section id="tutorial">
+  <p class="eyebrow reveal">Tutorial</p>
+  <h2 class="reveal">Claude Desktop app-ei chalao — subscription chara</h2>
+  <p class="lead reveal">The main, easy way: no terminal, no commands. Four steps inside the Claude Desktop app you already have.</p>
+  <div class="tut reveal">
+    <div class="steps">
+      <div class="step"><h3>Enable Developer Mode</h3><p>In Claude Desktop: <strong>Help → Troubleshooting → Enable Developer Mode</strong>, then restart the app completely.</p></div>
+      <div class="step"><h3>Open Gateway settings</h3><p>Go to <strong>Developer → Configure Third-Party Inference</strong> and choose provider <strong>Gateway</strong>.</p></div>
+      <div class="step"><h3>Paste URL + key</h3><p>Base URL <code>http://127.0.0.1:4141</code> and your LLMPool key — both have Copy buttons in LLMPool's Connect screen.</p></div>
+      <div class="step"><h3>Open Code tab, say hi</h3><p>Save, open the <strong>Code</strong> tab, type <code>hi</code>. Keep LLMPool running while you work — done.</p></div>
+    </div>
+    <!-- TUTORIAL_VIDEO: replace this placeholder with the YouTube embed after preview approval -->
+    <div id="tutorial-video"><div class="play">▶</div><span>Tutorial video coming soon</span></div>
+    <p class="small" style="margin-top:22px">Prefer the terminal? Secondary way: in LLMPool's Connect screen click <strong>Connect Claude Code</strong>, then <strong>Open Claude Code</strong> — 2 clicks, done.</p>
+  </div>
 </section>
 
 <section id="how">
-  <h2>How it works</h2>
-  <p class="lead">One local endpoint, <code>http://127.0.0.1:4141/v1</code>, model <code>llmpool/auto</code>. That is the whole integration.</p>
-  <div class="steps">
-    <div class="step"><h3>Download &amp; run</h3><p>The dashboard opens in your browser and the starter pool is already live. No account, no login, no Docker.</p></div>
-    <div class="step"><h3>Add free keys (optional)</h3><p>Tap “Get free key” on any provider card, paste the key back, and LLMPool verifies it live before saving.</p></div>
-    <div class="step"><h3>Point your tool at it</h3><p>Follow the Connect tutorial for your tool. Requests route across your pool with automatic failover.</p></div>
+  <p class="eyebrow reveal">How it works</p>
+  <h2 class="reveal">From download to first answer</h2>
+  <p class="lead reveal">One local endpoint, <code>http://127.0.0.1:4141/v1</code>, model <code>llmpool/auto</code>. That is the whole integration.</p>
+  <div class="steps" style="grid-template-columns:repeat(3,1fr)">
+    <div class="step reveal"><h3>Download &amp; run</h3><p>The dashboard opens in your browser and the starter pool is already live. No account, no login, no Docker.</p></div>
+    <div class="step reveal"><h3>Add free keys (optional)</h3><p>Tap “Get free key” on any provider card, paste the key back, and LLMPool verifies it live before saving.</p></div>
+    <div class="step reveal"><h3>Point your tool at it</h3><p>Follow the Connect tutorial for your tool. Requests route across your pool with automatic failover.</p></div>
   </div>
 </section>
 
 <section id="pricing">
-  <h2>Pricing</h2>
-  <p class="lead">The router is free forever. Pro keeps your pool current and effortless — free features are never removed or paywalled.</p>
+  <p class="eyebrow reveal">Pricing</p>
+  <h2 class="reveal">Free forever. Pro if you want it effortless.</h2>
+  <p class="lead reveal">The router is free forever. Pro keeps your pool current and effortless — free features are never removed or paywalled.</p>
   <div class="price">
-    <div class="plan">
+    <div class="plan reveal">
       <h3>Free</h3><div class="amount">$0<small> forever</small></div>
       <ul>
         <li>All 38 verified free providers</li>
@@ -140,7 +216,7 @@ footer img{width:30px;height:30px;border-radius:8px}
       </ul>
       <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.3">Download free</a>
     </div>
-    <div class="plan pro">
+    <div class="plan pro reveal">
       <span class="tag">PRO</span>
       <h3>LLMPool Pro</h3><div class="amount">$2.99<small>/month · or $19/year</small></div>
       <ul>
@@ -159,23 +235,25 @@ footer img{width:30px;height:30px;border-radius:8px}
   </div>
 </section>
 
-<section id="tutorial">
-  <h2>Tutorial — Claude Desktop app-ei chalao, subscription chara</h2>
-  <p><strong>Main easy way — Claude Desktop app:</strong> In Claude Desktop: <strong>Help → Troubleshooting → Enable Developer Mode</strong>, restart the app, then <strong>Developer → Configure Third-Party Inference</strong>, choose provider <strong>Gateway</strong>, and paste the base URL <code>http://127.0.0.1:4141</code> plus your LLMPool key (both have Copy buttons in LLMPool's Connect screen). Save, open the <strong>Code</strong> tab, and type <code>hi</code>. Keep LLMPool running while you work.</p>
-  <p>Terminal Claude Code use korle (secondary): LLMPool Connect screen-e <strong>Connect Claude Code</strong> then <strong>Open Claude Code</strong> — 2 click, done.</p>
-  <!-- TUTORIAL_VIDEO: replace this placeholder with the YouTube embed after preview approval -->
-  <div id="tutorial-video" style="aspect-ratio:16/9;background:#111;border:1px solid #333;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#999">Tutorial video coming soon</div>
+<section id="faq">
+  <p class="eyebrow reveal">FAQ</p>
+  <h2 class="reveal">Straight answers</h2>
+  <details class="reveal"><summary>Is this really free? What is the catch?</summary><p>The router is free and open source. It routes to providers' own free tiers using your own accounts and keys, so limits are theirs and can change. Pro is optional and only adds convenience — catalog updates, routing profiles, analytics and support.</p></details>
+  <details class="reveal"><summary>Do I get Claude or GPT models?</summary><p>No — and we will never claim otherwise. Answers come from free models, and every response names the model that served it. LLMPool makes those free models effortless to use in tools like Claude Desktop and Cursor.</p></details>
+  <details class="reveal"><summary>Where do my keys and prompts go?</summary><p>Keys are encrypted with AES-256-GCM and never leave your machine; the server binds 127.0.0.1 only. Prompts go to whichever free provider serves the request — each provider card states its training policy before you add it.</p></details>
+  <details class="reveal"><summary>How many tokens do I actually get?</summary><p>Zero-key, we cap the estimate at ~1.27M tokens/day based on measured live requests (methodology in the README) — a conservative figure for what you can really use, not an arithmetic ceiling. Adding your own free keys grows it by each provider's published quota.</p></details>
+  <details class="reveal"><summary>Windows or macOS says the app is unsigned. Is it safe?</summary><p>Current builds are unsigned, so SmartScreen/Gatekeeper warn on first run: Windows → “More info” → “Run anyway”; macOS → right-click → “Open”. The full source is public on GitHub if you would rather run it yourself.</p></details>
+  <details class="reveal"><summary>How does Pro licensing work?</summary><p>Subscribe through Polar checkout and a license key is issued automatically. Paste it into LLMPool's Pro tab to unlock Pro on that machine. One key works on up to 3 devices — removing the key in the app frees the slot for another machine. LLMPool re-checks the key daily (with a 7-day offline grace); if your subscription ends, Pro turns off and you return to Free automatically. Manage or cancel anytime in the Polar customer portal.</p></details>
 </section>
 
-<section id="faq">
-  <h2>FAQ</h2>
-  <details><summary>Is this really free? What is the catch?</summary><p>The router is free and open source. It routes to providers' own free tiers using your own accounts and keys, so limits are theirs and can change. Pro is optional and only adds convenience — catalog updates, routing profiles, analytics and support.</p></details>
-  <details><summary>Do I get Claude or GPT models?</summary><p>No — and we will never claim otherwise. Answers come from free models, and every response names the model that served it. LLMPool makes those free models effortless to use in tools like Claude Code and Cursor.</p></details>
-  <details><summary>Where do my keys and prompts go?</summary><p>Keys are encrypted with AES-256-GCM and never leave your machine; the server binds 127.0.0.1 only. Prompts go to whichever free provider serves the request — each provider card states its training policy before you add it.</p></details>
-  <details><summary>How many tokens do I actually get?</summary><p>Zero-key, we cap the estimate at ~1.27M tokens/day based on measured live requests (methodology in the README) — a conservative figure for what you can really use, not an arithmetic ceiling. Adding your own free keys grows it by each provider's published quota.</p></details>
-  <details><summary>Windows or macOS says the app is unsigned. Is it safe?</summary><p>Current builds are unsigned, so SmartScreen/Gatekeeper warn on first run: Windows → “More info” → “Run anyway”; macOS → right-click → “Open”. The full source is public on GitHub if you would rather run it yourself.</p></details>
-  <details><summary>How does Pro licensing work?</summary><p>Subscribe through Polar checkout and a license key is issued automatically. Paste it into LLMPool's Pro tab to unlock Pro on that machine. One key works on up to 3 devices — removing the key in the app frees the slot for another machine. LLMPool re-checks the key daily (with a 7-day offline grace); if your subscription ends, Pro turns off and you return to Free automatically. Manage or cancel anytime in the Polar customer portal.</p></details>
-</section>
+<div class="cta reveal">
+  <h2>Your free models are already waiting.</h2>
+  <p class="lead" style="margin:0 auto 28px">Download LLMPool, open Claude Desktop's Code tab, and start — no subscription, no keys, no setup.</p>
+  <div class="dl">
+    <a class="btn" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe">⬇ Download for Windows</a>
+    <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.3">All platforms · v0.2.3</a>
+  </div>
+</div>
 
 <footer>
   <img src="assets/logo.png" alt=""><span><strong style="color:#fff">LLMPool</strong> — free and open source (MIT). Your accounts, your keys, your pool.</span>
@@ -183,5 +261,68 @@ footer img{width:30px;height:30px;border-radius:8px}
   <span style="width:100%">*Capped estimate from measured live requests; free limits belong to each provider and can change. Some “Get free key” links may become affiliate links — commission only on new signups, at no extra cost to you; ranking is never affected.</span>
 </footer>
 </div>
+<script>
+const PROVIDERS=[
+["Kilo Gateway","S","Keyless starter lane — answers from the first request."],
+["Groq","S","Blazing-fast Llama inference, generous free tier."],
+["Google Gemini (AI Studio)","S","Gemini Flash free tier, huge context."],
+["NVIDIA NIM","S","Free credits for hosted open models."],
+["Z.ai (GLM)","S","GLM models with a real free lane."],
+["OpenRouter (:free)","S","Many :free models behind one key."],
+["Cloudflare Workers AI","S","Daily free neurons — text and FLUX images."],
+["OVH AI Endpoints","S","Free endpoints, no card needed."],
+["Novita AI","S","Open models, free starter quota."],
+["SiliconFlow","S","Fast open-model hosting, free tier."],
+["Vercel AI Gateway","S","Free gateway credits to start."],
+["SambaNova Cloud","S","Very fast Llama, free developer tier."],
+["Cohere","A","Trial key with solid free limits."],
+["SenseNova","A","Free tier for SenseTime models."],
+["Requesty","A","Router with free starter balance."],
+["Gitee AI (Moark)","A","Free open-model endpoints."],
+["Alibaba DashScope (Qwen)","A","Qwen free quota for new accounts."],
+["LLM7.io","A","Keyless free access to open models."],
+["Pollinations","A","Free text and image generation."],
+["AI Horde","A","Community-powered, keyless to start."],
+["Ollama Cloud","A","Cloud models with a free tier."],
+["Voyage AI","A","Embeddings and reranking, free tier."],
+["Jina AI","A","Embeddings, reranker and reader, free tier."],
+["AI21 Labs (Jamba)","A","Jamba models, free trial quota."],
+["Inference.net","A","Free starter inference credits."],
+["Fireworks AI","A","Free credits for fast open models."],
+["Baseten","A","Free credits to try hosted models."],
+["Modal","B","Experimental — read the catch first."],
+["Meituan LongCat","B","Experimental — read the catch first."],
+["Arcee AI","B","Experimental — read the catch first."],
+["ByteDance Ark (Doubao)","B","Experimental — read the catch first."],
+["Nebius AI Studio","B","Experimental — read the catch first."],
+["Tencent Hunyuan","B","Experimental — read the catch first."],
+["IBM watsonx.ai","B","Experimental — read the catch first."],
+["Cerebras","B","Experimental — read the catch first."],
+["ModelScope (Alibaba)","B","Experimental — read the catch first."],
+["Baidu Qianfan (ERNIE)","B","Experimental — read the catch first."],
+["Scaleway Generative APIs","B","Experimental — read the catch first."]];
+const TIER={S:"⭐ Recommended",A:"Good",B:"Experimental"};
+const grid=document.getElementById('pgrid'),count=document.getElementById('pcount');
+grid.innerHTML=PROVIDERS.map(([n,t,d])=>`<article class="pcard" data-tier="${t}"><div class="top"><h3>${n}</h3><span class="tier ${t}">${TIER[t]}</span></div><p>${d}</p></article>`).join('');
+function setCount(f){const n=PROVIDERS.filter(p=>f==='all'||p[1]===f).length;count.textContent=`Showing ${n} of 38 providers — sorted best-first.`}
+setCount('all');
+document.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  const f=b.dataset.filter;
+  document.querySelectorAll('.pcard').forEach(c=>c.classList.toggle('hide',f!=='all'&&c.dataset.tier!==f));
+  setCount(f);
+}));
+const tools=["Claude Desktop","Claude Code","Codex","Cursor","Cline","Roo Code","Continue","Windsurf","Aider","Groq","Gemini","OpenRouter","Cloudflare","NVIDIA NIM","Z.ai"];
+const chips=tools.map(t=>`<span class="chip"><b>✓</b> ${t}</span>`).join('');
+document.getElementById('marquee').innerHTML=chips+chips;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;cio.unobserve(e.target);
+  const end=+e.target.dataset.count,t0=performance.now();
+  (function tick(t){const p=Math.min((t-t0)/1100,1);e.target.textContent=Math.round(end*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)})(t0);
+}),{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+</script>
 </body>
 </html>
