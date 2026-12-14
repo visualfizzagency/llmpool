@@ -42,7 +42,7 @@ h1 .t{background:linear-gradient(92deg,var(--teal),#38bdf8);-webkit-background-c
 .dl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .small{color:var(--dim);font-size:14px;margin-top:16px}
 .shot{margin:54px auto 8px;max-width:1000px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,0,0,.55);transition:transform .4s}
-.shot:hover{transform:translateY(-4px) scale(1.005)}.shot img{width:100%;display:block}
+.shot:hover{transform:translateY(-4px) scale(1.005)}.shot img{width:100%;height:auto;display:block;object-fit:contain}
 .marquee{overflow:hidden;margin:44px 0 4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .marquee-track{display:flex;gap:12px;width:max-content;animation:scroll 38s linear infinite}
 .marquee:hover .marquee-track{animation-play-state:paused}
