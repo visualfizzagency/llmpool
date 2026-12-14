@@ -144,6 +144,19 @@ try {
   const html = await (await fetch(`${BASE}/`)).text();
   check('connect tutorials', html.includes('Step-by-step tutorial') && html.includes('Roo Code') && html.includes('Windsurf') && html.includes('Common mistake'),
     '8 tools with expandable tutorials');
+  check('one-click claude UI + tutorial section',
+    html.includes('Connect Claude Code') && html.includes('Open Claude Code') && html.includes('TUTORIAL_VIDEO_URL'),
+    '2-click hero + tutorial placeholder');
+  check('claude desktop gateway card',
+    html.includes('Claude Desktop app') && html.includes('Enable Developer Mode')
+      && html.includes('Configure Third-Party Inference') && html.includes('desktopBaseUrl')
+      && html.includes('desktopGatewayKey') && html.includes('does <b>not</b> read'),
+    'desktop Code tab gateway steps + copy buttons');
+  const claudeStatus = await (await fetch(`${BASE}/api/claude/status`)).json();
+  check('claude status endpoint', claudeStatus.ok === true && typeof claudeStatus.installed === 'boolean'
+    && Boolean(claudeStatus.install?.command), `installed=${claudeStatus.installed} connected=${claudeStatus.connected}`);
+  const health = await (await fetch(`${BASE}/health`)).json();
+  check('health version', health.version === '0.2.3', health.version);
 } catch (err) {
   check('suite', false, err.message);
 } finally {

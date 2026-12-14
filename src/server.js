@@ -14,6 +14,12 @@ import * as store from './store.js';
 import { routeChat, routeImage, validateKey, poolStatus, configuredProviders } from './router.js';
 import { anthropicToOpenAI, openAIToAnthropic, AnthropicStream } from './anthropic.js';
 import { activateLicense, deactivateLicense, licenseStatus, refreshLicense } from './license.js';
+import {
+  CLAUDE_INSTALL, claudeConnectionStatus, connectClaudeCode,
+  detectClaudeCode, openClaudeCode,
+} from './claude.js';
+
+const VERSION = '0.2.3';
 
 const PORT = Number(process.env.LLMPOOL_PORT || 4141);
 const HOST = '127.0.0.1';
@@ -194,8 +200,61 @@ function handleModels(req, res) {
   sendJson(res, 200, { object: 'list', data });
 }
 
+// One-click Claude Code setup writes to ~/.claude/settings.json and can
+// launch a terminal, so only accept calls from this machine's own UI
+// (a random website in the browser must not trigger it via CSRF).
+function localUiOnly(req) {
+  const origin = req.headers.origin || req.headers.referer || '';
+  if (!origin) return true; // curl / same-origin fetch without Origin
+  try {
+    const { hostname } = new URL(origin);
+    return hostname === '127.0.0.1' || hostname === 'localhost';
+  } catch { return false; }
+}
+
+let claudeDetectCache = null;
+function claudeStatus() {
+  if (!claudeDetectCache) claudeDetectCache = detectClaudeCode();
+  const baseUrl = `http://${HOST}:${PORT}`;
+  return {
+    ...claudeDetectCache,
+    ...claudeConnectionStatus({ baseUrl, apiKey: store.unifiedKey() }),
+    install: CLAUDE_INSTALL[process.platform] || CLAUDE_INSTALL.linux,
+    installDocsUrl: CLAUDE_INSTALL.docsUrl,
+    platform: process.platform,
+  };
+}
+
 // ---- Local UI API (same machine only; the UI itself is the control panel)
 async function handleApi(req, res, url) {
+  if (url.pathname === '/api/claude/status' && req.method === 'GET') {
+    return sendJson(res, 200, { ok: true, ...claudeStatus() });
+  }
+  if (url.pathname === '/api/claude/connect' && req.method === 'POST') {
+    if (!localUiOnly(req)) return sendJson(res, 403, { ok: false, message: 'Open the LLMPool dashboard on this machine to connect Claude Code.' });
+    try {
+      const out = connectClaudeCode({ baseUrl: `http://${HOST}:${PORT}`, apiKey: store.unifiedKey() });
+      return sendJson(res, 200, {
+        ok: true, ...out,
+        message: 'Claude Code is connected to your pool. Now press “Open Claude Code”.',
+      });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, message: `Could not write Claude Code settings: ${err.message}` });
+    }
+  }
+  if (url.pathname === '/api/claude/open' && req.method === 'POST') {
+    if (!localUiOnly(req)) return sendJson(res, 403, { ok: false, message: 'Open the LLMPool dashboard on this machine to launch Claude Code.' });
+    claudeDetectCache = null; // user may have just installed it
+    if (!claudeStatus().installed) {
+      return sendJson(res, 422, { ok: false, message: 'Claude Code is not installed yet — install it with the command below, then try again.' });
+    }
+    try {
+      openClaudeCode();
+      return sendJson(res, 200, { ok: true, message: 'Opening Claude Code in a new terminal…' });
+    } catch (err) {
+      return sendJson(res, 500, { ok: false, message: `Could not open a terminal: ${err.message}` });
+    }
+  }
   if (url.pathname === '/api/status' && req.method === 'GET') {
     return sendJson(res, 200, {
       ...poolStatus(),
@@ -269,7 +328,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(html);
     }
-    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'llmpool', version: '0.2.1' });
+    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, app: 'llmpool', version: VERSION });
     if (url.pathname === '/v1/chat/completions' && req.method === 'POST') return await handleOpenAIChat(req, res);
     if (url.pathname === '/v1/messages' && req.method === 'POST') return await handleAnthropicMessages(req, res);
     if (url.pathname === '/v1/models' && req.method === 'GET') return handleModels(req, res);

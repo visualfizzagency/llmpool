@@ -198,9 +198,75 @@
 
   <!-- CONNECT -->
   <section id="screen-connect" class="hidden">
+    <div class="card" id="claudeDesktopCard">
+      <div class="label">⭐ Main way · Claude Desktop app · Code tab</div>
+      <h3 style="margin:6px 0 6px;font-size:24px">Claude Desktop app-ei chalao — subscription lagbe na</h3>
+      <p class="sub" style="margin:0">Ei tai main easy process. Claude Desktop app kholo, step gula follow koro —
+      <b>Code</b> tab at LLMPool as a third-party gateway — no Pro subscription needed for this route.
+      Keep LLMPool running while you use it.</p>
+      <ol class="steps">
+        <li>In the Claude Desktop app, open <b>Help &gt; Troubleshooting &gt; Enable Developer Mode</b>.</li>
+        <li><b>Restart</b> the Claude Desktop app completely, then reopen it.</li>
+        <li>Open <b>Developer &gt; Configure Third-Party Inference</b>.</li>
+        <li>Choose provider <b>Gateway</b>.</li>
+        <li>For the gateway <b>base URL</b>, paste the address below (copy button included).</li>
+        <li>For the <b>gateway API key</b>, paste your LLMPool pool key below (copy button included).</li>
+        <li>Save/apply, open the <b>Code</b> tab, and type <code>hi</code> to test — the reply comes from your free pool.</li>
+      </ol>
+      <div class="label" style="margin-top:14px">Gateway base URL</div>
+      <div class="row" style="margin-top:8px">
+        <div class="mono" id="desktopBaseUrl">http://127.0.0.1:4141</div>
+        <button class="ghost" data-copy="desktopBaseUrl">Copy base URL</button>
+      </div>
+      <div class="label" style="margin-top:14px">Gateway API key (your LLMPool pool key)</div>
+      <div class="row" style="margin-top:8px">
+        <div class="mono" id="desktopGatewayKey">…</div>
+        <button class="ghost" data-copy="desktopGatewayKey">Copy gateway API key</button>
+      </div>
+      <div class="mistake">⚠️ <b>Note:</b> the Claude Desktop app does <b>not</b> read Claude Code's
+      <code>~/.claude/settings.json</code>, so niche-r 2-click buttons Desktop-er jonno na.
+      Ogula terminal Claude Code-er jonno (secondary). Desktop-er jonno ei card-er step guloi follow koro.</div>
+    </div>
+    <div class="card" id="claudeHero">
+      <div class="label">Secondary · Terminal Claude Code</div>
+      <h3 style="margin:6px 0 6px;font-size:22px">Terminal use korle: 2 click-ei setup</h3>
+      <p class="sub" style="margin:0" id="claudeStatusLine">Checking Claude Code on this machine…</p>
+      <div class="row" style="margin-top:16px;gap:12px">
+        <button class="act" id="claudeConnectBtn" style="font-size:16px;padding:14px 26px">1 · Connect Claude Code</button>
+        <button class="act" id="claudeOpenBtn" style="font-size:16px;padding:14px 26px">2 · Open Claude Code</button>
+      </div>
+      <div class="msg" id="claudeMsg"></div>
+      <div id="claudeInstall" class="hidden" style="margin-top:14px">
+        <p class="sub" style="margin:0 0 8px">Claude Code is not installed yet. One command installs it —
+        copy it, paste it into <b id="claudeInstallShell">PowerShell</b>, press Enter, then come back here.</p>
+        <div class="row">
+          <div class="mono" id="claudeInstallCmd">…</div>
+          <button class="ghost" data-copy="claudeInstallCmd">Copy install command</button>
+        </div>
+        <p class="sub" style="margin:10px 0 0">Prefer the official guide?
+          <a id="claudeInstallDocs" href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">Claude Code setup docs ↗</a></p>
+      </div>
+      <p class="sub" style="margin:14px 0 0">Connect writes only two lines (pool address + your key) into
+      Claude Code's own settings file and backs the old file up first — your other settings stay untouched.
+      First launch asks you to trust the folder and approve the custom API key: choose <b>Yes</b> both times.</p>
+    </div>
+    <div class="card" id="tutorialCard">
+      <div class="label">Tutorial</div>
+      <h3 style="margin:6px 0 6px;font-size:18px">Watch the 2-click setup</h3>
+      <div id="tutorialVideo"></div>
+      <ol class="steps">
+        <li>Open LLMPool — the dashboard opens in your browser.</li>
+        <li>Go to <b>Connect</b> and press <b>1 · Connect Claude Code</b>.</li>
+        <li>Press <b>2 · Open Claude Code</b> — a terminal opens with Claude Code ready.</li>
+        <li>First time only: choose <b>Yes</b> for the custom API key and <b>Yes, I trust this folder</b>.</li>
+        <li>Type <code>hi</code> — the reply comes from your free pool. No Pro, no monthly cost.</li>
+        <li>Using the <b>Claude Desktop app</b> instead? Follow the <b>Claude Desktop app</b> card above —
+        Developer Mode + Gateway — because Desktop does not read <code>~/.claude/settings.json</code>.</li>
+      </ol>
+    </div>
     <div class="card">
-      <h3 style="margin:0 0 6px;font-size:18px">Connect your tool</h3>
-      <p class="sub" style="margin:0">Copy, paste, done. Your key and address are already filled in.
+      <h3 style="margin:0 0 6px;font-size:18px">Other tools — copy, paste, done</h3>
+      <p class="sub" style="margin:0">Your key and address are already filled in.
       Keep a backup of any config you replace — deleting these lines returns your tool to normal.</p>
     </div>
     <div id="connectList"></div>
@@ -244,6 +310,78 @@
 <script>
 const $ = (s) => document.querySelector(s);
 let state = null;
+// Connect snippets are shell-specific; Windows defaults to PowerShell (bash `export` fails there).
+let shellTab = /win/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)
+  ? 'powershell' : 'bash';
+// Tutorial video: paste the YouTube link here after upload (watch or youtu.be URL).
+// Empty = the Tutorial card shows the written steps with a "coming soon" note.
+const TUTORIAL_VIDEO_URL = '';
+
+function renderTutorial() {
+  const box = document.getElementById('tutorialVideo');
+  const id = (TUTORIAL_VIDEO_URL.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/) || [])[1];
+  box.innerHTML = id
+    ? `<div style="position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;margin:10px 0">
+         <iframe src="https://www.youtube-nocookie.com/embed/${id}" title="LLMPool tutorial"
+           style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen
+           referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+    : '<p class="sub" style="margin:8px 0 0">🎬 Video tutorial coming soon — the written steps below take under a minute.</p>';
+}
+renderTutorial();
+
+// ---- One-click Claude Code ----
+let claudeState = null;
+async function loadClaudeStatus() {
+  try {
+    claudeState = await (await fetch('/api/claude/status')).json();
+  } catch { claudeState = null; }
+  renderClaude();
+}
+function renderClaude() {
+  const line = document.getElementById('claudeStatusLine');
+  const installBox = document.getElementById('claudeInstall');
+  if (!claudeState?.ok) { line.textContent = 'Could not check Claude Code status.'; return; }
+  line.innerHTML = claudeState.connected
+    ? '✓ <b>Connected.</b> Claude Code already points at your pool — just press Open.'
+    : claudeState.installed
+      ? `Claude Code ${claudeState.version ? '(' + claudeState.version + ') ' : ''}is installed. One click connects it to your free pool.`
+      : 'Claude Code is not installed on this machine yet — install it below, then connect.';
+  installBox.classList.toggle('hidden', claudeState.installed);
+  if (!claudeState.installed) {
+    document.getElementById('claudeInstallShell').textContent = claudeState.install.label;
+    document.getElementById('claudeInstallCmd').textContent = claudeState.install.command;
+    document.getElementById('claudeInstallDocs').href = claudeState.installDocsUrl;
+  }
+  document.getElementById('claudeConnectBtn').textContent =
+    claudeState.connected ? '1 · Connected ✓ (reconnect)' : '1 · Connect Claude Code';
+}
+function claudeMsg(text, ok) {
+  const msg = document.getElementById('claudeMsg');
+  msg.className = 'msg ' + (ok ? 'ok' : 'bad');
+  msg.textContent = text;
+}
+document.getElementById('claudeConnectBtn').onclick = async (e) => {
+  e.target.disabled = true;
+  claudeMsg('Connecting…', true);
+  try {
+    const out = await (await fetch('/api/claude/connect', { method: 'POST' })).json();
+    claudeMsg(out.ok
+      ? out.message + (out.backupPath ? ` (old settings backed up)` : '')
+      : out.message, out.ok);
+  } catch { claudeMsg('Could not reach LLMPool — is the app still running?', false); }
+  e.target.disabled = false;
+  loadClaudeStatus();
+};
+document.getElementById('claudeOpenBtn').onclick = async (e) => {
+  e.target.disabled = true;
+  try {
+    const out = await (await fetch('/api/claude/open', { method: 'POST' })).json();
+    claudeMsg(out.message, out.ok);
+    if (!out.ok) loadClaudeStatus();
+  } catch { claudeMsg('Could not reach LLMPool — is the app still running?', false); }
+  e.target.disabled = false;
+};
+loadClaudeStatus();
 
 document.querySelectorAll('nav button').forEach((btn) => {
   btn.onclick = () => {
@@ -308,6 +446,8 @@ function render() {
   $('#statKeys').textContent = state.keysAdded;
   $('#unifiedKey').textContent = state.unifiedKey;
   $('#baseUrl').textContent = state.baseUrl;
+  $('#desktopBaseUrl').textContent = state.anthropicBaseUrl || 'http://127.0.0.1:4141';
+  $('#desktopGatewayKey').textContent = state.unifiedKey;
   $('#imageUrl').textContent = state.baseUrl + '/images/generations';
   const cf = (state.imageProviders || []).find((i) => i.id === 'cloudflare');
   $('#imageNote').textContent = cf?.configured
@@ -409,27 +549,35 @@ function render() {
   `).join('');
 
   const key = state.unifiedKey, base = state.baseUrl, root = state.anthropicBaseUrl;
+  // Shell syntax differs: bash uses `export X=...`, PowerShell `$env:X=...`, CMD `set X=...`.
+  // Default to PowerShell on Windows so the copied block works as-is (bash export fails there).
+  const envLine = (shell, name, value) => shell === 'powershell' ? `$env:${name}="${value}"`
+    : shell === 'cmd' ? `set ${name}=${value}` : `export ${name}="${value}"`;
+  const shellVariants = (pairs, tail) => Object.fromEntries(['powershell', 'cmd', 'bash'].map((shell) =>
+    [shell, [...pairs.map(([n, v]) => envLine(shell, n, v)), ...(tail ? [tail] : [])].join('\n')]));
   const tools = [
-    { name: 'Claude Code', note: 'Anthropic\'s terminal coding agent, powered by your free pool.',
-      snippet: `export ANTHROPIC_BASE_URL="${root}"\nexport ANTHROPIC_API_KEY="${key}"\nclaude`,
-      steps: [
-        'Install Claude Code first if you have not: <code>npm install -g @anthropic-ai/claude-code</code> in a terminal.',
-        'Copy the setup block above and paste it into the <b>same terminal</b>, then press Enter. Nothing is saved permanently — it only affects this terminal window.',
+    { name: 'Claude Code (manual way)', note: 'Easiest is the two big buttons at the top of this screen. This block is the manual terminal way, if you prefer it.',
+      variants: shellVariants([['ANTHROPIC_BASE_URL', root], ['ANTHROPIC_API_KEY', key]], 'claude'),
+      steps: (shell) => [
+        shell === 'powershell'
+          ? 'Install Claude Code first if you have not: in PowerShell run <code>irm https://claude.ai/install.ps1 | iex</code>, then close and reopen PowerShell.'
+          : 'Install Claude Code first if you have not: <code>npm install -g @anthropic-ai/claude-code</code> in a terminal.',
+        'Pick your terminal tab above (PowerShell / CMD on Windows, bash on macOS/Linux), copy the setup block and paste it into the <b>same terminal</b>, then press Enter. Nothing is saved permanently — it only affects this terminal window.',
         'Claude Code starts. Type a question like <code>hello, which model are you?</code> and press Enter.',
-        'To use it again later, paste the same two <code>export</code> lines in a new terminal before running <code>claude</code>. To go back to normal Claude, just open a fresh terminal without them.',
+        'To use it again later, paste the same two lines in a new terminal before running <code>claude</code>. To go back to normal Claude, just open a fresh terminal without them.',
       ],
       verify: 'A reply arrives and LLMPool Home shows the request in the live ticker, naming the free model that answered.',
       mistake: 'Pasting the OpenAI base URL (ending in /v1) here. Claude Code needs the root address without /v1 — the block above already has it right.' },
-    { name: 'Codex', note: 'OpenAI\'s coding CLI, pointed at your pool.',
+    { name: 'Codex', shellTabs: true, note: 'OpenAI\'s coding CLI, pointed at your pool.',
       snippet: `[model_providers.llmpool]\nname = "LLMPool"\nbase_url = "${base}"\nenv_key = "LLMPOOL_KEY"\n\n[profiles.llmpool]\nmodel_provider = "llmpool"\nmodel = "llmpool/auto"`,
-      steps: [
+      steps: (shell) => [
         'Install Codex if needed: <code>npm install -g @openai/codex</code>.',
         'Open the file <code>~/.codex/config.toml</code> (create it if it does not exist) and paste the block above at the end. Save the file.',
-        `In your terminal run: <code>export LLMPOOL_KEY="${key}"</code>`,
+        `In your terminal run: <code>${envLine(shell, 'LLMPOOL_KEY', key)}</code>`,
         'Start Codex with your pool: <code>codex -p llmpool</code>. Plain <code>codex</code> still uses your normal account.',
       ],
       verify: 'Codex answers and the LLMPool ticker shows the request.',
-      mistake: 'Forgetting the export line — Codex then says the API key is missing. The key lives in the terminal, not in the config file.' },
+      mistake: 'Forgetting the key line — Codex then says the API key is missing. The key lives in the terminal, not in the config file.' },
     { name: 'Cursor', note: 'The AI code editor. Two fields in Settings, done.',
       snippet: `Base URL:  ${base}\nAPI Key:   ${key}\nModel:     llmpool/auto`,
       steps: [
@@ -480,7 +628,7 @@ function render() {
       verify: 'Through Cline/Roo inside Windsurf, replies arrive and appear in the LLMPool ticker.',
       mistake: 'Searching Windsurf settings for a base URL — it does not exist; the extension route is the way.' },
     { name: 'Aider', note: 'Terminal pair-programmer. One command in your project folder.',
-      snippet: `aider --openai-api-base ${base} \\\n  --openai-api-key ${key} \\\n  --model openai/llmpool/auto`,
+      snippet: `aider --openai-api-base ${base} --openai-api-key ${key} --model openai/llmpool/auto`,
       steps: [
         'Install Aider if needed: <code>pip install aider-chat</code>.',
         'Open a terminal <b>inside your project folder</b> (the folder with your code).',
@@ -490,20 +638,28 @@ function render() {
       verify: 'Aider answers in the terminal and the LLMPool ticker shows the requests.',
       mistake: 'Dropping the <code>openai/</code> prefix on the model name — Aider needs <code>openai/llmpool/auto</code> exactly.' },
   ];
+  const shellTabs = (i) => `<div class="row" style="gap:6px;margin:10px 0 0" role="tablist" aria-label="Terminal type">
+      ${[['powershell', 'PowerShell (Windows)'], ['cmd', 'CMD (Windows)'], ['bash', 'macOS / Linux']].map(([shell, label]) =>
+        `<button class="${shellTab === shell ? 'act' : 'ghost'}" data-shell="${shell}" data-tool="${i}">${label}</button>`).join('')}
+    </div>`;
   $('#connectList').innerHTML = tools.map((t, i) => `
     <div class="card tool">
       <h3>${t.name}</h3>
       <p class="sub" style="margin:0">${t.note}</p>
-      <pre id="snippet-${i}">${t.snippet.replace(/</g, '&lt;')}</pre>
+      ${t.variants || t.shellTabs ? shellTabs(i) : ''}
+      <pre id="snippet-${i}">${(t.variants ? t.variants[shellTab] : t.snippet).replace(/</g, '&lt;')}</pre>
       <button class="ghost" data-copy="snippet-${i}">Copy setup</button>
       <details class="tut" ${i === 0 ? 'open' : ''}>
         <summary>Step-by-step tutorial</summary>
-        <ol class="steps">${t.steps.map((st) => `<li>${st}</li>`).join('')}</ol>
+        <ol class="steps">${(typeof t.steps === 'function' ? t.steps(shellTab) : t.steps).map((st) => `<li>${st}</li>`).join('')}</ol>
         <div class="verify">✓ <b>Check it worked:</b> ${t.verify}</div>
         <div class="mistake">⚠️ <b>Common mistake:</b> ${t.mistake}</div>
       </details>
     </div>`).join('');
   bindCopy();
+  document.querySelectorAll('[data-shell]').forEach((btn) => {
+    btn.onclick = () => { shellTab = btn.dataset.shell; render(); };
+  });
 }
 
 function bindCopy() {
