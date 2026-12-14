@@ -20,9 +20,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 
 a{color:inherit;text-decoration:none}.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
-.hero .reveal{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.hero .reveal{opacity:1;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
 .hero .reveal:nth-child(2){animation-delay:.08s}.hero .reveal:nth-child(3){animation-delay:.16s}.hero .reveal:nth-child(4){animation-delay:.24s}.hero .reveal:nth-child(5){animation-delay:.32s}.hero .reveal:nth-child(6){animation-delay:.4s}
-@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes rise{from{transform:translateY(18px)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.orb,.marquee-track{animation:none!important}}
 nav{position:sticky;top:14px;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 18px;margin-top:14px;background:rgba(10,14,38,.72);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px}
 nav img{width:38px;height:38px;border-radius:10px}nav .name{font-weight:900;font-size:20px;letter-spacing:-.02em}
