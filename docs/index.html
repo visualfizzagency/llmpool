@@ -8,7 +8,10 @@
 <meta property="og:title" content="LLMPool — Every free AI model. One endpoint. Zero setup.">
 <meta property="og:description" content="38 verified free LLM providers, pooled on your machine. Router free forever. Pro $2.99/mo or $19/year.">
 <meta property="og:image" content="assets/og.png">
-<link rel="icon" href="assets/logo.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#060816">
 <style>
 :root{--bg:#060816;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);--line:rgba(255,255,255,.1);--text:#f5f7ff;--muted:#a7b2cf;--dim:#7c89ab;--teal:#5eead4;--violet:#818cf8;--amber:#fbbf24;--grad:linear-gradient(92deg,#6366f1,#0ea5b7);--r:22px}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
@@ -52,7 +55,7 @@ h1 .t{background:linear-gradient(92deg,var(--teal),#38bdf8);-webkit-background-c
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:44px 0 8px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 18px;text-align:center;transition:transform .25s,border-color .25s}
 .stat:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.45)}
-.stat b{font-size:36px;letter-spacing:-.03em;display:block}.stat span{color:var(--muted);font-size:14.5px}
+.stat b{font-size:36px;letter-spacing:-.03em;display:block}.stat b .pct{font-size:20px;font-weight:800;color:var(--teal);margin-left:2px;vertical-align:baseline}.stat>span{color:var(--muted);font-size:14.5px}
 section{padding:72px 0 8px}
 .eyebrow{color:var(--teal);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin-bottom:10px}
 h2{font-size:clamp(30px,4.5vw,46px);letter-spacing:-.03em;line-height:1.12;margin-bottom:14px}
@@ -62,7 +65,7 @@ h2{font-size:clamp(30px,4.5vw,46px);letter-spacing:-.03em;line-height:1.12;margi
 .card:hover{transform:translateY(-4px);border-color:rgba(129,140,248,.55);background:var(--panel2)}
 .card.wide{grid-column:span 3}.card.hero-card{grid-column:span 4;background:linear-gradient(135deg,rgba(99,102,241,.22),rgba(14,165,183,.14));border-color:rgba(129,140,248,.4)}
 .card h3{font-size:19px;margin-bottom:9px}.card p{color:var(--muted);font-size:15.5px}
-.ico{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;font-size:22px;margin-bottom:18px}
+.ico{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;margin-bottom:18px;color:#fff}.ico svg{width:24px;height:24px}.btn svg{width:18px;height:18px;flex:none}.chip svg{width:14px;height:14px;vertical-align:-2px;color:var(--teal)}
 code{background:rgba(94,234,212,.1);color:var(--teal);padding:2px 8px;border-radius:7px;font-size:.92em;word-break:break-all}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 .fbtn{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:700;cursor:pointer;font-size:14.5px;transition:all .2s;font-family:inherit}
@@ -80,15 +83,15 @@ code{background:rgba(94,234,212,.1);color:var(--teal);padding:2px 8px;border-rad
 .tier.B{background:rgba(251,191,36,.13);color:var(--amber);border:1px solid rgba(251,191,36,.45)}
 .pcard p{color:var(--muted);font-size:13.5px}
 .count{color:var(--dim);font-size:14px;margin-bottom:16px}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}.steps.three{grid-template-columns:repeat(3,1fr)}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative;transition:transform .25s,border-color .25s}
 .step:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.45)}
 .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--grad);font-weight:900;margin-bottom:16px}
 .step h3{margin-bottom:8px;font-size:17.5px}.step p{color:var(--muted);font-size:15px}
 .tut{background:linear-gradient(135deg,rgba(99,102,241,.18),rgba(14,165,183,.1));border:1px solid rgba(129,140,248,.4);border-radius:28px;padding:38px}
 .tut .steps{margin:26px 0}
-#tutorial-video{aspect-ratio:16/9;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-weight:700}
-#tutorial-video .play{width:72px;height:72px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:28px;color:#fff;animation:pulse 2.4s ease-in-out infinite}
+#tutorial-video{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#tutorial-video video{width:100%;aspect-ratio:16/9;display:block}
 .price{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px}
 .plan{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:36px;transition:transform .25s}
 .plan:hover{transform:translateY(-4px)}
@@ -106,7 +109,7 @@ summary{font-weight:800;cursor:pointer;font-size:17px}details p{color:var(--mute
 footer{border-top:1px solid var(--line);margin-top:72px;padding:36px 0 48px;color:var(--dim);font-size:14.5px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 footer img{width:30px;height:30px;border-radius:8px}
 @media(max-width:960px){.pgrid{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.card,.card.wide{grid-column:span 3}.card.hero-card{grid-column:span 6}}
-@media(max-width:680px){nav .links{display:none}.stats{grid-template-columns:repeat(2,1fr)}.pgrid{grid-template-columns:repeat(2,1fr)}.steps,.price{grid-template-columns:1fr}.card,.card.wide,.card.hero-card{grid-column:span 6}.tut{padding:24px}.hero{padding-top:48px}}
+@media(max-width:680px){nav .links{display:none}nav .btn{margin-left:auto!important}.steps.three{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.pgrid{grid-template-columns:repeat(2,1fr)}.steps,.price{grid-template-columns:1fr}.card,.card.wide,.card.hero-card{grid-column:span 6}.tut{padding:24px}.hero{padding-top:48px}}
 </style>
 </head>
 <body>
@@ -123,7 +126,7 @@ footer img{width:30px;height:30px;border-radius:8px}
   <h1 class="reveal">Every free AI model.<br><span class="t">One endpoint.</span> Zero setup.</h1>
   <p class="sub reveal">LLMPool pools <strong>38 verified free LLM providers</strong> behind one local endpoint for Claude&nbsp;Desktop, Claude&nbsp;Code, Codex, Cursor, Cline and any OpenAI-compatible tool. Install it — it already works, with zero keys.</p>
   <div class="dl reveal">
-    <a class="btn" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe">⬇ Download for Windows</a>
+    <a class="btn" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg> Download for Windows</a>
     <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-macos-arm64">macOS (Apple Silicon)</a>
     <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-macos-x64">macOS (Intel)</a>
     <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-linux-x64">Linux</a>
@@ -138,7 +141,7 @@ footer img{width:30px;height:30px;border-radius:8px}
   <div class="stat reveal"><b data-count="38">0</b><span>verified free providers</span></div>
   <div class="stat reveal"><b>~1.27M</b><span>keyless tokens/day, capped estimate*</span></div>
   <div class="stat reveal"><b data-count="0">0</b><span>keys needed to start</span></div>
-  <div class="stat reveal"><b><span data-count="100">0</span>%</b><span>local — keys never leave your machine</span></div>
+  <div class="stat reveal"><b><span data-count="100">0</span><span class="pct">%</span></b><span>local — keys never leave your machine</span></div>
 </div>
 
 <section id="features">
@@ -146,13 +149,13 @@ footer img{width:30px;height:30px;border-radius:8px}
   <h2 class="reveal">Honest by design</h2>
   <p class="lead reveal">Answers come from free models — not Claude, not a GPT subscription — and every response names the model that served it. No stacked theoretical headlines.</p>
   <div class="bento">
-    <div class="card hero-card reveal"><div class="ico">⚡</div><h3>Works before you add anything</h3><p>Keyless starter models answer from the first request — no signup, no key hunting. Add two free keys in two minutes and watch the pool grow, with every key tested live before it is saved.</p></div>
-    <div class="card reveal"><div class="ico">🔀</div><h3>Automatic failover</h3><p>Rate limit, server error or a slow provider? LLMPool switches to the next lane automatically — fast, with a capped retry budget. No 90-second hangs.</p></div>
-    <div class="card reveal"><div class="ico">🔒</div><h3>Your keys stay yours</h3><p>Keys are encrypted with AES-256-GCM on your machine and the server binds <code>127.0.0.1</code> only. Your accounts, your quota, zero ban risk.</p></div>
-    <div class="card reveal"><div class="ico">🧩</div><h3>Every tool you already use</h3><p>Copy-paste setup plus step-by-step tutorials for Claude Desktop, Claude Code, Codex, Cursor, Cline, Roo Code, Continue, Windsurf and Aider.</p></div>
-    <div class="card reveal"><div class="ico">🖼️</div><h3>Free images too</h3><p><code>POST /v1/images/generations</code> draws through the free image lanes — about 170 FLUX images a day with a free Cloudflare key.</p></div>
-    <div class="card wide reveal"><div class="ico">✅</div><h3>Provider cards tell the truth</h3><p>Every card shows the real free limit, whether a card is required, and whether prompts may be used for training — before you sign up anywhere.</p></div>
-    <div class="card wide reveal"><div class="ico">🎯</div><h3>One endpoint, one model name</h3><p><code>http://127.0.0.1:4141/v1</code> with model <code>llmpool/auto</code> — that is the whole integration, for every tool.</p></div>
+    <div class="card hero-card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></div><h3>Works before you add anything</h3><p>Keyless starter models answer from the first request — no signup, no key hunting. Add two free keys in two minutes and watch the pool grow, with every key tested live before it is saved.</p></div>
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></div><h3>Automatic failover</h3><p>Rate limit, server error or a slow provider? LLMPool switches to the next lane automatically — fast, with a capped retry budget. No 90-second hangs.</p></div>
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>Your keys stay yours</h3><p>Keys are encrypted with AES-256-GCM on your machine and the server binds <code>127.0.0.1</code> only. Your accounts, your quota, zero ban risk.</p></div>
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4a2 2 0 1 1 2 2v4h4a2 2 0 1 1-2 2h-2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-4H5a2 2 0 1 1 2-2h2V5a2 2 0 0 1 2-2z" transform="scale(.92) translate(1 0)"/></svg></div><h3>Every tool you already use</h3><p>Copy-paste setup plus step-by-step tutorials for Claude Desktop, Claude Code, Codex, Cursor, Cline, Roo Code, Continue, Windsurf and Aider.</p></div>
+    <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></div><h3>Free images too</h3><p><code>POST /v1/images/generations</code> draws through the free image lanes — about 170 FLUX images a day with a free Cloudflare key.</p></div>
+    <div class="card wide reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></div><h3>Provider cards tell the truth</h3><p>Every card shows the real free limit, whether a card is required, and whether prompts may be used for training — before you sign up anywhere.</p></div>
+    <div class="card wide reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></div><h3>One endpoint, one model name</h3><p><code>http://127.0.0.1:4141/v1</code> with model <code>llmpool/auto</code> — that is the whole integration, for every tool.</p></div>
   </div>
 </section>
 
@@ -162,7 +165,7 @@ footer img{width:30px;height:30px;border-radius:8px}
   <p class="lead reveal">Sorted best-first. Dead free tiers are never listed as addable, and a wrong key never enters your pool — LLMPool tests every key live before saving it.</p>
   <div class="filters reveal" role="tablist" aria-label="Filter providers by tier">
     <button class="fbtn active" data-filter="all">All 38</button>
-    <button class="fbtn" data-filter="S">⭐ Recommended · 12</button>
+    <button class="fbtn" data-filter="S">★ Recommended · 12</button>
     <button class="fbtn" data-filter="A">Good · 15</button>
     <button class="fbtn" data-filter="B">Experimental · 11</button>
   </div>
@@ -182,8 +185,7 @@ footer img{width:30px;height:30px;border-radius:8px}
       <div class="step"><h3>Paste URL + key</h3><p>Base URL <code>http://127.0.0.1:4141</code> and your LLMPool key — both have Copy buttons in LLMPool's Connect screen.</p></div>
       <div class="step"><h3>Open Code tab, say hi</h3><p>Save, open the <strong>Code</strong> tab, type <code>hi</code>. Keep LLMPool running while you work — done.</p></div>
     </div>
-    <!-- TUTORIAL_VIDEO: replace this placeholder with the YouTube embed after preview approval -->
-    <div id="tutorial-video"><div class="play">▶</div><span>Tutorial video coming soon</span></div>
+    <div id="tutorial-video"><video controls preload="metadata" poster="assets/tutorial-poster.jpg" playsinline><source src="assets/tutorial.mp4" type="video/mp4">Your browser does not support video. <a href="assets/tutorial.mp4">Download the tutorial video</a>.</video></div>
     <p class="small" style="margin-top:22px">Prefer the terminal? Secondary way: in LLMPool's Connect screen click <strong>Connect Claude Code</strong>, then <strong>Open Claude Code</strong> — 2 clicks, done.</p>
   </div>
 </section>
@@ -192,7 +194,7 @@ footer img{width:30px;height:30px;border-radius:8px}
   <p class="eyebrow reveal">How it works</p>
   <h2 class="reveal">From download to first answer</h2>
   <p class="lead reveal">One local endpoint, <code>http://127.0.0.1:4141/v1</code>, model <code>llmpool/auto</code>. That is the whole integration.</p>
-  <div class="steps" style="grid-template-columns:repeat(3,1fr)">
+  <div class="steps three">
     <div class="step reveal"><h3>Download &amp; run</h3><p>The dashboard opens in your browser and the starter pool is already live. No account, no login, no Docker.</p></div>
     <div class="step reveal"><h3>Add free keys (optional)</h3><p>Tap “Get free key” on any provider card, paste the key back, and LLMPool verifies it live before saving.</p></div>
     <div class="step reveal"><h3>Point your tool at it</h3><p>Follow the Connect tutorial for your tool. Requests route across your pool with automatic failover.</p></div>
@@ -250,7 +252,7 @@ footer img{width:30px;height:30px;border-radius:8px}
   <h2>Your free models are already waiting.</h2>
   <p class="lead" style="margin:0 auto 28px">Download LLMPool, open Claude Desktop's Code tab, and start — no subscription, no keys, no setup.</p>
   <div class="dl">
-    <a class="btn" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe">⬇ Download for Windows</a>
+    <a class="btn" href="https://github.com/visualfizzagency/llmpool/releases/download/v0.2.3/llmpool-windows-x64.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg> Download for Windows</a>
     <a class="btn ghost" href="https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.3">All platforms · v0.2.3</a>
   </div>
 </div>
@@ -301,7 +303,7 @@ const PROVIDERS=[
 ["ModelScope (Alibaba)","B","Experimental — read the catch first."],
 ["Baidu Qianfan (ERNIE)","B","Experimental — read the catch first."],
 ["Scaleway Generative APIs","B","Experimental — read the catch first."]];
-const TIER={S:"⭐ Recommended",A:"Good",B:"Experimental"};
+const TIER={S:"★ Recommended",A:"Good",B:"Experimental"};
 const grid=document.getElementById('pgrid'),count=document.getElementById('pcount');
 grid.innerHTML=PROVIDERS.map(([n,t,d])=>`<article class="pcard" data-tier="${t}"><div class="top"><h3>${n}</h3><span class="tier ${t}">${TIER[t]}</span></div><p>${d}</p></article>`).join('');
 function setCount(f){const n=PROVIDERS.filter(p=>f==='all'||p[1]===f).length;count.textContent=`Showing ${n} of 38 providers — sorted best-first.`}
@@ -313,7 +315,7 @@ document.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
   setCount(f);
 }));
 const tools=["Claude Desktop","Claude Code","Codex","Cursor","Cline","Roo Code","Continue","Windsurf","Aider","Groq","Gemini","OpenRouter","Cloudflare","NVIDIA NIM","Z.ai"];
-const chips=tools.map(t=>`<span class="chip"><b>✓</b> ${t}</span>`).join('');
+const chips=tools.map(t=>`<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg> ${t}</span>`).join('');
 document.getElementById('marquee').innerHTML=chips+chips;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
