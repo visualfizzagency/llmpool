@@ -18,8 +18,10 @@ import {
   CLAUDE_INSTALL, claudeConnectionStatus, connectClaudeCode,
   detectClaudeCode, openClaudeCode,
 } from './claude.js';
+import { checkUpdate, startDownload, downloadStatus } from './update.js';
+import { openAppWindow } from './appWindow.js';
 
-const VERSION = '0.2.3';
+const VERSION = '0.2.4';
 
 const PORT = Number(process.env.LLMPOOL_PORT || 4141);
 const HOST = '127.0.0.1';
@@ -255,13 +257,29 @@ async function handleApi(req, res, url) {
       return sendJson(res, 500, { ok: false, message: `Could not open a terminal: ${err.message}` });
     }
   }
+  if (url.pathname === '/api/update/check' && req.method === 'GET') {
+    try { return sendJson(res, 200, await checkUpdate(VERSION)); }
+    catch (e) { return sendJson(res, 502, { ok:false, current:VERSION, message:e.message }); }
+  }
+  if (url.pathname === '/api/update/download' && req.method === 'POST') {
+    if (!localUiOnly(req)) return sendJson(res,403,{ok:false,message:'Open LLMPool on this machine to update.'});
+    try { return sendJson(res, 200, { ok:true, ...(await startDownload(VERSION)) }); }
+    catch (e) { return sendJson(res, 502, { ok:false, message:e.message }); }
+  }
+  if (url.pathname === '/api/update/status' && req.method === 'GET') return sendJson(res,200,{ok:true,...downloadStatus()});
+  if (url.pathname === '/api/review/dismiss' && req.method === 'POST') {
+    if (!localUiOnly(req)) return sendJson(res,403,{ok:false,message:'Open LLMPool on this machine.'});
+    store.dismissReviewBanner();
+    return sendJson(res,200,{ok:true,reviewBannerDismissed:true});
+  }
   if (url.pathname === '/api/status' && req.method === 'GET') {
     return sendJson(res, 200, {
       ...poolStatus(),
       unifiedKey: store.unifiedKey(),
       baseUrl: `http://${HOST}:${PORT}/v1`,
       anthropicBaseUrl: `http://${HOST}:${PORT}`,
-      license: licenseStatus(),
+      license: licenseStatus(), version: VERSION,
+      reviewBannerDismissed: store.reviewBannerDismissed(),
     });
   }
   if (url.pathname === '/api/keys' && req.method === 'POST') {
@@ -369,17 +387,5 @@ server.listen(PORT, HOST, () => {
   // way with LLMPOOL_NO_OPEN=1.
   const shouldOpen = process.env.LLMPOOL_NO_OPEN !== '1'
     && (IN_SEA || process.env.LLMPOOL_OPEN === '1');
-  if (shouldOpen) {
-    const url = `http://${HOST}:${PORT}`;
-    const [cmd, args] = process.platform === 'win32'
-      ? ['cmd', ['/c', 'start', '', url]]
-      : process.platform === 'darwin'
-        ? ['open', [url]]
-        : ['xdg-open', [url]];
-    try {
-      const child = spawn(cmd, args, { detached: true, stdio: 'ignore' });
-      child.on('error', () => {}); // no browser opener: dashboard URL is printed above
-      child.unref();
-    } catch { /* dashboard URL is printed above */ }
-  }
+  if (shouldOpen) openAppWindow(`http://${HOST}:${PORT}`);
 });

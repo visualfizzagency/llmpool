@@ -193,3 +193,11 @@ export function setLicenseNotice(message) {
   save();
 }
 export const licenseNotice = () => load().licenseNotice || null;
+
+// Product Hunt review banner: once dismissed (or clicked), never nag again.
+export const reviewBannerDismissed = () => !!load().reviewBannerDismissed;
+export function dismissReviewBanner() {
+  const c = load();
+  c.reviewBannerDismissed = true;
+  save();
+}

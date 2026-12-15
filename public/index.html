@@ -182,6 +182,23 @@
       and a <code>prompt</code>. Keyless lanes are slow (OVH 2/min, Pollinations 1 per 45s);
       add a free Cloudflare key in Providers for ~170 FLUX images a day.</p>
     </div>
+    <div class="card hidden" id="reviewCard">
+      <div class="label">Enjoying LLMPool?</div>
+      <p class="sub" style="margin:10px 0 12px">Leave a review on Product Hunt — it helps other developers find the free pool.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <a class="act" id="reviewLink" href="https://www.producthunt.com/products/llmpool/reviews" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Leave a review</a>
+        <button class="ghost" id="reviewDismissBtn">Dismiss</button>
+      </div>
+    </div>
+    <div class="card" id="updateCard">
+      <div class="label">App update</div>
+      <p class="sub" id="updateText" style="margin:10px 0 12px">Checking for updates…</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <button class="ghost" id="updateCheckBtn">Check for updates</button>
+        <button class="act hidden" id="updateDownloadBtn">Download update</button>
+      </div>
+      <p class="sub" id="updateProgress" style="margin:12px 0 0"></p>
+    </div>
   </section>
 
   <!-- PROVIDERS -->
@@ -255,7 +272,7 @@
       <h3 style="margin:6px 0 6px;font-size:18px">Watch the 2-click setup</h3>
       <div id="tutorialVideo"></div>
       <ol class="steps">
-        <li>Open LLMPool — the dashboard opens in your browser.</li>
+        <li>Open LLMPool — the app window opens.</li>
         <li>Go to <b>Connect</b> and press <b>1 · Connect Claude Code</b>.</li>
         <li>Press <b>2 · Open Claude Code</b> — a terminal opens with Claude Code ready.</li>
         <li>First time only: choose <b>Yes</b> for the custom API key and <b>Yes, I trust this folder</b>.</li>
@@ -718,6 +735,40 @@ $('#testBtn').onclick = async () => {
 
 load();
 setInterval(load, 15000);
+
+async function checkUpdateUI(){
+  const t=$('#updateText'); t.textContent='Checking for updates…';
+  try{const r=await(await fetch('/api/update/check')).json();
+    if(r.updateAvailable){t.innerHTML=`<b>Version ${r.latest} is available</b> (you have ${r.current}).`;
+      $('#updateDownloadBtn').classList.remove('hidden');}
+    else t.textContent=`You are up to date — version ${r.current}.`;
+  }catch(e){t.textContent='Could not check for updates. Check your internet and try again.';}
+}
+$('#updateCheckBtn').addEventListener('click',checkUpdateUI);
+$('#updateDownloadBtn').addEventListener('click',async()=>{
+  $('#updateDownloadBtn').disabled=true;$('#updateProgress').textContent='Downloading…';
+  await fetch('/api/update/download',{method:'POST'});
+  const iv=setInterval(async()=>{const s=await(await fetch('/api/update/status')).json();
+    if(s.state==='downloading')$('#updateProgress').textContent=`Downloading… ${Math.round((s.received||0)/1048576)} / ${Math.round((s.total||0)/1048576)} MB`;
+    else{clearInterval(iv);$('#updateProgress').textContent=s.message||s.state;$('#updateDownloadBtn').disabled=false;}
+  },800);
+});
+checkUpdateUI();
+
+// Product Hunt review banner (dismiss persists server-side in ~/.llmpool)
+async function initReviewBanner(){
+  try{
+    const s=await(await fetch('/api/status')).json();
+    if(!s.reviewBannerDismissed) $('#reviewCard').classList.remove('hidden');
+  }catch{}
+}
+async function dismissReview(){
+  $('#reviewCard').classList.add('hidden');
+  try{await fetch('/api/review/dismiss',{method:'POST'});}catch{}
+}
+$('#reviewDismissBtn').addEventListener('click',dismissReview);
+$('#reviewLink').addEventListener('click',dismissReview);
+initReviewBanner();
 </script>
 </body>
 </html>

@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+import { isNewer, assetName, checkUpdate } from '../src/update.js';
+import { appCandidates } from '../src/appWindow.js';
+assert.equal(isNewer('0.2.4','0.2.3'),true); assert.equal(isNewer('v0.2.3','0.2.3'),false);
+assert.equal(assetName('win32','x64'),'llmpool-windows-x64.exe');
+assert.equal(assetName('darwin','arm64'),'llmpool-macos-arm64');
+const fake=async()=>({ok:true,json:async()=>({tag_name:'v9.9.9',html_url:'x',assets:[{name:assetName(),size:1,browser_download_url:'y'}]})});
+const r=await checkUpdate('0.2.3',fake); assert.equal(r.updateAvailable,true); assert.ok(r.asset);
+assert.ok(appCandidates('win32',{}).some(p=>p.includes('msedge')));
+console.log('update tests ok');

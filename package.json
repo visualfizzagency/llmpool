@@ -22,5 +22,5 @@
     "test:license": "node test/license.mjs"
   },
   "type": "module",
-  "version": "0.2.3"
+  "version": "0.2.4"
 }
