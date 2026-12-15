@@ -1,12 +1,12 @@
-<p align="center"><img src="assets/logo.svg" width="112" alt="LLMPool by VisualFizz logo"></p>
+<p align="center"><img src="assets/logo.svg" width="112" alt="LLMPool logo"></p>
 
-# LLMPool by VisualFizz — Free LLM API router. Every free model, one endpoint.
+# LLMPool — Free LLM API router. Every free model, one endpoint.
 
 [![Latest release](https://img.shields.io/github/v/release/visualfizzagency/llmpool)](https://github.com/visualfizzagency/llmpool/releases)
 [![License: MIT](https://img.shields.io/github/license/visualfizzagency/llmpool)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/visualfizzagency/llmpool/total)](https://github.com/visualfizzagency/llmpool/releases)
 
-**What is LLMPool?** LLMPool by VisualFizz is a free, open-source desktop
+**What is LLMPool?** LLMPool is a free, open-source desktop
 app that pools **38 verified free LLM APIs** — monthly 5 billion+ free
 tokens with all providers connected — behind **one local,
 OpenAI-compatible endpoint** with automatic fallback, so Claude Desktop,
@@ -16,7 +16,7 @@ Claude Code, Codex, Cursor, Cline and other tools can run on free models.
 ⬇️ Download: https://github.com/visualfizzagency/llmpool/releases ·
 🚀 Product Hunt: https://www.producthunt.com/products/llmpool
 
-> **Not the Python package:** LLMPool by VisualFizz (desktop app / API
+> **Not the Python package:** LLMPool (desktop app / API
 > router, launched December 2026) is a different project from the older
 > Python `llmpool` package on PyPI (2023), a library for comparing
 > fine-tuned models. Looking for a free LLM API router for Claude Code,
@@ -153,7 +153,7 @@ portal. Free features are never removed or paywalled.
 
 ## FAQ
 
-**What is LLMPool by VisualFizz?**
+**What is LLMPool?**
 A free, open-source desktop app / local LLM API router that pools 38
 verified free LLM APIs behind one local, OpenAI-compatible endpoint with
 automatic fallback for Claude Desktop, Claude Code, Codex, Cursor, Cline
@@ -176,7 +176,7 @@ with model `llmpool/auto` — requests route across your pool with
 automatic failover.
 
 **Is this the Python `llmpool` package?**
-No. This is LLMPool by VisualFizz, a desktop app launched in December
+No. This is LLMPool, a desktop app launched in December
 2026. The PyPI `llmpool` package (2023) is an unrelated Python library
 for comparing fine-tuned models.
 
