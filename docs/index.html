@@ -3,11 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLMPool — Every free AI model. One endpoint. Zero setup.</title>
-<meta name="description" content="Monthly 5 billion+ tokens free. Pool 38 verified free LLM providers behind one local endpoint for Claude Desktop, Claude Code, Codex, Cursor and more. Free and open source. Windows, Mac, Linux.">
-<meta property="og:title" content="LLMPool — Every free AI model. One endpoint. Zero setup.">
-<meta property="og:description" content="38 verified free LLM providers, pooled on your machine. Router free forever. Pro $2.99/mo or $19/year.">
-<meta property="og:image" content="assets/og.png">
+<title>LLMPool by VisualFizz — Free LLM API Router. Every free AI model, one endpoint.</title>
+<meta name="description" content="LLMPool by VisualFizz pools 38 verified free LLM APIs — monthly 5 billion+ tokens free — behind one local OpenAI-compatible endpoint with auto fallback for Claude Desktop, Claude Code, Codex and Cursor. Free, open source, Windows/Mac/Linux.">
+<link rel="canonical" href="https://visualfizzagency.github.io/llmpool/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="VisualFizz">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLMPool by VisualFizz">
+<meta property="og:url" content="https://visualfizzagency.github.io/llmpool/">
+<meta property="og:title" content="LLMPool by VisualFizz — Every free AI model. One endpoint. Zero setup.">
+<meta property="og:description" content="38 verified free LLM providers, pooled on your machine behind one local endpoint. Router free forever. Pro $2.99/mo or $19/year.">
+<meta property="og:image" content="https://visualfizzagency.github.io/llmpool/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLMPool by VisualFizz — Every free AI model. One endpoint.">
+<meta name="twitter:description" content="Pool 38 free LLM APIs behind one local OpenAI-compatible endpoint for Claude Code, Codex and Cursor. Free and open source.">
+<meta name="twitter:image" content="https://visualfizzagency.github.io/llmpool/assets/og.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://visualfizzagency.github.io/llmpool/#organization",
+   "name": "VisualFizz",
+   "url": "https://visualfizzagency.github.io/llmpool/",
+   "logo": "https://visualfizzagency.github.io/llmpool/assets/logo.png",
+   "sameAs": [
+    "https://github.com/visualfizzagency/llmpool",
+    "https://www.producthunt.com/products/llmpool"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://visualfizzagency.github.io/llmpool/#website",
+   "name": "LLMPool by VisualFizz",
+   "url": "https://visualfizzagency.github.io/llmpool/",
+   "publisher": {
+    "@id": "https://visualfizzagency.github.io/llmpool/#organization"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://visualfizzagency.github.io/llmpool/#software",
+   "name": "LLMPool by VisualFizz",
+   "alternateName": "LLMPool",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Windows, macOS, Linux",
+   "softwareVersion": "0.2.4",
+   "url": "https://visualfizzagency.github.io/llmpool/",
+   "downloadUrl": "https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.4",
+   "image": "https://visualfizzagency.github.io/llmpool/assets/og.png",
+   "description": "LLMPool by VisualFizz is a free, open-source desktop app that pools 38 verified free LLM APIs — 5 billion+ free tokens available monthly with all providers connected — behind one local, OpenAI-compatible endpoint with automatic fallback for Claude Desktop, Claude Code, Codex, Cursor and other tools. Works with zero API keys to start.",
+   "license": "https://opensource.org/licenses/MIT",
+   "author": {
+    "@id": "https://visualfizzagency.github.io/llmpool/#organization"
+   },
+   "publisher": {
+    "@id": "https://visualfizzagency.github.io/llmpool/#organization"
+   },
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "sameAs": [
+    "https://github.com/visualfizzagency/llmpool",
+    "https://www.producthunt.com/products/llmpool"
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://visualfizzagency.github.io/llmpool/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is this really free? What is the catch?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The router is free and open source. It routes to providers' own free tiers using your own accounts and keys, so limits are theirs and can change. Pro is optional and only adds convenience — catalog updates, routing profiles, analytics and support."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I get Claude or GPT models?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No — and we will never claim otherwise. Answers come from free models, and every response names the model that served it. LLMPool makes those free models effortless to use in tools like Claude Desktop and Cursor."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Where do my keys and prompts go?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Keys are encrypted with AES-256-GCM and never leave your machine; the server binds 127.0.0.1 only. Prompts go to whichever free provider serves the request — each provider card states its training policy before you add it."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How many tokens do I actually get?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Zero-key, we cap the estimate at ~1.27M tokens/day based on measured live requests (methodology in the README) — a conservative figure for what you can really use, not an arithmetic ceiling. Adding your own free keys grows it by each provider's published quota."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Windows or macOS says the app is unsigned. Is it safe?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Current builds are unsigned, so SmartScreen/Gatekeeper warn on first run: Windows → “More info” → “Run anyway”; macOS → right-click → “Open”. The full source is public on GitHub if you would rather run it yourself."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How does Pro licensing work?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Subscribe through Polar checkout and a license key is issued automatically. Paste it into LLMPool's Pro tab to unlock Pro on that machine. One key works on up to 3 devices — removing the key in the app frees the slot for another machine. LLMPool re-checks the key daily (with a 7-day offline grace); if your subscription ends, Pro turns off and you return to Free automatically. Manage or cancel anytime in the Polar customer portal."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is LLMPool by VisualFizz?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "LLMPool by VisualFizz is a free, open-source desktop app that pools 38 verified free LLM APIs behind one local, OpenAI-compatible endpoint with automatic fallback, so tools like Claude Desktop, Claude Code, Codex and Cursor can run on free models. It works with zero API keys to start and runs on Windows, macOS and Linux."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is this the Python llmpool package?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. LLMPool by VisualFizz is a desktop app and local API router launched in December 2026. It is a different project from the older Python llmpool package on PyPI (2023), which is a library for comparing fine-tuned models. If you want free LLM APIs in Claude Code, Codex or Cursor, you want LLMPool by VisualFizz."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -149,6 +285,12 @@ footer img{width:30px;height:30px;border-radius:8px}
   <div class="stat reveal"><b><span data-count="100">0</span><span class="pct">%</span></b><span>local — keys never leave your machine</span></div>
 </div>
 
+<section id="what-is-llmpool">
+  <p class="eyebrow reveal">What is LLMPool?</p>
+  <h2 class="reveal">What is LLMPool by VisualFizz?</h2>
+  <p class="lead reveal"><strong>LLMPool by VisualFizz</strong> is a free, open-source desktop app and local LLM API router. It pools <strong>38 verified free LLM APIs</strong> — monthly 5 billion+ free tokens with all providers connected — behind <strong>one local, OpenAI-compatible endpoint</strong> with automatic fallback, so Claude Desktop, Claude Code, Codex, Cursor, Cline and other tools can run on free models. It works with zero API keys to start, your keys stay encrypted on your own machine, and it runs on Windows, macOS and Linux. <em>Not to be confused with the older Python “llmpool” package on PyPI — a different project.</em></p>
+</section>
+
 <section id="features">
   <p class="eyebrow reveal">Features</p>
   <h2 class="reveal">Honest by design</h2>
@@ -251,6 +393,8 @@ footer img{width:30px;height:30px;border-radius:8px}
   <details class="reveal"><summary>How many tokens do I actually get?</summary><p>Zero-key, we cap the estimate at ~1.27M tokens/day based on measured live requests (methodology in the README) — a conservative figure for what you can really use, not an arithmetic ceiling. Adding your own free keys grows it by each provider's published quota.</p></details>
   <details class="reveal"><summary>Windows or macOS says the app is unsigned. Is it safe?</summary><p>Current builds are unsigned, so SmartScreen/Gatekeeper warn on first run: Windows → “More info” → “Run anyway”; macOS → right-click → “Open”. The full source is public on GitHub if you would rather run it yourself.</p></details>
   <details class="reveal"><summary>How does Pro licensing work?</summary><p>Subscribe through Polar checkout and a license key is issued automatically. Paste it into LLMPool's Pro tab to unlock Pro on that machine. One key works on up to 3 devices — removing the key in the app frees the slot for another machine. LLMPool re-checks the key daily (with a 7-day offline grace); if your subscription ends, Pro turns off and you return to Free automatically. Manage or cancel anytime in the Polar customer portal.</p></details>
+  <details class="reveal"><summary>What is LLMPool by VisualFizz?</summary><p>LLMPool by VisualFizz is a free, open-source desktop app that pools 38 verified free LLM APIs behind one local, OpenAI-compatible endpoint with automatic fallback, so tools like Claude Desktop, Claude Code, Codex and Cursor can run on free models. It works with zero API keys to start and runs on Windows, macOS and Linux.</p></details>
+  <details class="reveal"><summary>Is this the Python llmpool package?</summary><p>No. LLMPool by VisualFizz is a desktop app and local API router launched in December 2026. It is a different project from the older Python llmpool package on PyPI (2023), which is a library for comparing fine-tuned models. If you want free LLM APIs in Claude Code, Codex or Cursor, you want LLMPool by VisualFizz.</p></details>
 </section>
 
 <div class="cta reveal">
@@ -263,8 +407,8 @@ footer img{width:30px;height:30px;border-radius:8px}
 </div>
 
 <footer>
-  <img src="assets/logo.png" alt=""><span><strong style="color:#fff">LLMPool</strong> — free and open source (MIT). Your accounts, your keys, your pool.</span>
-  <span style="margin-left:auto"><a href="https://github.com/visualfizzagency/llmpool">GitHub</a> · <a href="https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.4">Releases</a></span>
+  <img src="assets/logo.png" alt="LLMPool by VisualFizz logo"><span><strong style="color:#fff">LLMPool by VisualFizz</strong> — free and open source (MIT). Your accounts, your keys, your pool.</span>
+  <span style="margin-left:auto"><a href="https://github.com/visualfizzagency/llmpool">GitHub</a> · <a href="https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.4">Releases</a> · <a href="https://www.producthunt.com/products/llmpool">Product Hunt</a></span>
   <span style="width:100%">*Capped estimate from measured live requests; free limits belong to each provider and can change. Some “Get free key” links may become affiliate links — commission only on new signups, at no extra cost to you; ranking is never affected.</span>
 </footer>
 </div>

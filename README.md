@@ -1,6 +1,26 @@
-<p align="center"><img src="assets/logo.svg" width="112" alt="LLMPool logo"></p>
+<p align="center"><img src="assets/logo.svg" width="112" alt="LLMPool by VisualFizz logo"></p>
 
-# LLMPool — Free LLM API router. Every free model, one endpoint.
+# LLMPool by VisualFizz — Free LLM API router. Every free model, one endpoint.
+
+[![Latest release](https://img.shields.io/github/v/release/visualfizzagency/llmpool)](https://github.com/visualfizzagency/llmpool/releases)
+[![License: MIT](https://img.shields.io/github/license/visualfizzagency/llmpool)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/visualfizzagency/llmpool/total)](https://github.com/visualfizzagency/llmpool/releases)
+
+**What is LLMPool?** LLMPool by VisualFizz is a free, open-source desktop
+app that pools **38 verified free LLM APIs** — monthly 5 billion+ free
+tokens with all providers connected — behind **one local,
+OpenAI-compatible endpoint** with automatic fallback, so Claude Desktop,
+Claude Code, Codex, Cursor, Cline and other tools can run on free models.
+
+🌐 Website: https://visualfizzagency.github.io/llmpool/ ·
+⬇️ Download: https://github.com/visualfizzagency/llmpool/releases ·
+🚀 Product Hunt: https://www.producthunt.com/products/llmpool
+
+> **Not the Python package:** LLMPool by VisualFizz (desktop app / API
+> router, launched December 2026) is a different project from the older
+> Python `llmpool` package on PyPI (2023), a library for comparing
+> fine-tuned models. Looking for a free LLM API router for Claude Code,
+> Codex or Cursor? You're in the right place.
 
 Install it, it already works. Add two free keys in two minutes, and
 Claude Code, Cursor, Codex, Cline, Roo Code and Aider run on millions of free
@@ -130,6 +150,40 @@ portal. Free features are never removed or paywalled.
 - One-click connect that writes tool configs automatically (with backup)
 - LLMPool Pro (cheap, via Polar): smart routing profiles, usage
   analytics, prompt library packs — the router itself stays free forever
+
+## FAQ
+
+**What is LLMPool by VisualFizz?**
+A free, open-source desktop app / local LLM API router that pools 38
+verified free LLM APIs behind one local, OpenAI-compatible endpoint with
+automatic fallback for Claude Desktop, Claude Code, Codex, Cursor, Cline
+and other OpenAI-compatible tools. Monthly 5 billion+ free tokens are
+available with all providers connected.
+
+**Is LLMPool free?**
+Yes — free and open source (MIT). It routes to providers' own free tiers
+using your own accounts and keys. Optional Pro ($2.99/month or $19/year)
+adds convenience only; the router stays free forever.
+
+**Do I need API keys to start?**
+No. Keyless starter models answer from the first request. Adding your own
+free keys grows the pool by each provider's published quota.
+
+**How do I use Claude Code / Codex / Cursor with free models?**
+Install LLMPool, then follow the Connect screen's step-by-step tutorial
+for your tool. Point the tool at the local OpenAI-compatible endpoint
+with model `llmpool/auto` — requests route across your pool with
+automatic failover.
+
+**Is this the Python `llmpool` package?**
+No. This is LLMPool by VisualFizz, a desktop app launched in December
+2026. The PyPI `llmpool` package (2023) is an unrelated Python library
+for comparing fine-tuned models.
+
+**Do I get Claude or GPT models?**
+No — answers come from free models, and every response names the model
+that served it. LLMPool makes those free models effortless to use inside
+tools like Claude Desktop and Cursor.
 
 ## Licence
 
