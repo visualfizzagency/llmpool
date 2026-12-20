@@ -156,7 +156,7 @@ try {
   check('claude status endpoint', claudeStatus.ok === true && typeof claudeStatus.installed === 'boolean'
     && Boolean(claudeStatus.install?.command), `installed=${claudeStatus.installed} connected=${claudeStatus.connected}`);
   const health = await (await fetch(`${BASE}/health`)).json();
-  check('health version', health.version === '0.2.4', health.version);
+  check('health version', health.version === '0.2.5', health.version);
 } catch (err) {
   check('suite', false, err.message);
 } finally {

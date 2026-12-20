@@ -182,11 +182,13 @@
       and a <code>prompt</code>. Keyless lanes are slow (OVH 2/min, Pollinations 1 per 45s);
       add a free Cloudflare key in Providers for ~170 FLUX images a day.</p>
     </div>
+    <div id="notifyArea"></div>
     <div class="card hidden" id="reviewCard">
       <div class="label">Enjoying LLMPool?</div>
-      <p class="sub" style="margin:10px 0 12px">Leave a review on Product Hunt — it helps other developers find the free pool.</p>
+      <p class="sub" style="margin:10px 0 12px">A quick review on Product Hunt and a star on GitHub help other developers find the free pool.</p>
       <div class="row" style="gap:10px;flex-wrap:wrap">
-        <a class="act" id="reviewLink" href="https://www.producthunt.com/products/llmpool/reviews" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Leave a review</a>
+        <a class="act" id="reviewLink" href="https://www.producthunt.com/products/llmpool/reviews" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Review on Product Hunt</a>
+        <a class="ghost" id="starLink" href="https://github.com/visualfizzagency/llmpool" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">Star on GitHub</a>
         <button class="ghost" id="reviewDismissBtn">Dismiss</button>
       </div>
     </div>
@@ -759,7 +761,7 @@ checkUpdateUI();
 async function initReviewBanner(){
   try{
     const s=await(await fetch('/api/status')).json();
-    if(!s.reviewBannerDismissed) $('#reviewCard').classList.remove('hidden');
+    if(!s.reviewBannerDismissed && ((s.requestsToday||0)>=5 || (s.keysAdded||0)>0)) $('#reviewCard').classList.remove('hidden');
   }catch{}
 }
 async function dismissReview(){
@@ -768,7 +770,37 @@ async function dismissReview(){
 }
 $('#reviewDismissBtn').addEventListener('click',dismissReview);
 $('#reviewLink').addEventListener('click',dismissReview);
+$('#starLink').addEventListener('click',dismissReview);
 initReviewBanner();
+
+// Remote notifications (docs/notifications.json on GitHub Pages):
+// rendered with textContent only — remote text can never inject HTML.
+async function initNotifications(){
+  try{
+    const {notifications}=await(await fetch('/api/notifications')).json();
+    const area=$('#notifyArea'); area.textContent='';
+    for(const n of notifications||[]){
+      const card=document.createElement('div'); card.className='card';
+      const label=document.createElement('div'); label.className='label'; label.textContent=n.title;
+      const msg=document.createElement('p'); msg.className='sub'; msg.style.cssText='margin:10px 0 12px'; msg.textContent=n.message;
+      const row=document.createElement('div'); row.className='row'; row.style.cssText='gap:10px;flex-wrap:wrap';
+      for(const l of n.links||[]){
+        const a=document.createElement('a'); a.className='act'; a.href=l.link; a.target='_blank'; a.rel='noopener';
+        a.style.cssText='text-decoration:none;display:inline-block'; a.textContent=l.linkText;
+        a.addEventListener('click',()=>dismissNotification(n.id,card)); row.appendChild(a);
+      }
+      const btn=document.createElement('button'); btn.className='ghost'; btn.textContent='Dismiss';
+      btn.addEventListener('click',()=>dismissNotification(n.id,card)); row.appendChild(btn);
+      card.append(label,msg,row); area.appendChild(card);
+    }
+  }catch{}
+}
+async function dismissNotification(id,card){
+  card.remove();
+  try{await fetch('/api/notifications/dismiss',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});}catch{}
+}
+initNotifications();
+setInterval(initNotifications,6*3600*1000);
 </script>
 </body>
 </html>

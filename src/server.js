@@ -20,8 +20,9 @@ import {
 } from './claude.js';
 import { checkUpdate, startDownload, downloadStatus } from './update.js';
 import { openAppWindow } from './appWindow.js';
+import { fetchNotifications } from './notifications.js';
 
-const VERSION = '0.2.4';
+const VERSION = '0.2.5';
 
 const PORT = Number(process.env.LLMPOOL_PORT || 4141);
 const HOST = '127.0.0.1';
@@ -271,6 +272,15 @@ async function handleApi(req, res, url) {
     if (!localUiOnly(req)) return sendJson(res,403,{ok:false,message:'Open LLMPool on this machine.'});
     store.dismissReviewBanner();
     return sendJson(res,200,{ok:true,reviewBannerDismissed:true});
+  }
+  if (url.pathname === '/api/notifications' && req.method === 'GET') {
+    return sendJson(res, 200, { ok: true, notifications: await fetchNotifications(store.dismissedNotifications()) });
+  }
+  if (url.pathname === '/api/notifications/dismiss' && req.method === 'POST') {
+    if (!localUiOnly(req)) return sendJson(res,403,{ok:false,message:'Open LLMPool on this machine.'});
+    const { id } = await readBody(req);
+    if (id) store.dismissNotification(id);
+    return sendJson(res,200,{ok:true});
   }
   if (url.pathname === '/api/status' && req.method === 'GET') {
     return sendJson(res, 200, {

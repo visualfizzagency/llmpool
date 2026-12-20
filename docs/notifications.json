@@ -1,0 +1,18 @@
+{
+    "notifications": [
+        {
+            "expires": "2027-01-31",
+            "id": "300-downloads-2026-12",
+            "link": "https://www.producthunt.com/products/llmpool/reviews",
+            "linkText": "Review on Product Hunt",
+            "links": [
+                {
+                    "link": "https://github.com/visualfizzagency/llmpool",
+                    "linkText": "Star on GitHub"
+                }
+            ],
+            "message": "LLMPool just passed 300 downloads. If it helps your coding, a quick review on Product Hunt and a star on GitHub help other developers find the free pool.",
+            "title": "300+ downloads \u2014 thank you! \ud83c\udf89"
+        }
+    ]
+}

@@ -16,14 +16,14 @@ Important disambiguation: LLMPool (launched December 2026, desktop app / API rou
 - Price: free and open source (MIT). Optional Pro $2.99/month or $19/year for convenience features; the router stays free forever
 - Privacy: API keys encrypted with AES-256-GCM on the user's machine; server binds 127.0.0.1 only
 - Honesty note: answers come from free models, not Claude or GPT subscriptions; every response names the model that served it
-- Latest version: v0.2.4 (clean app window, in-app update check/download)
+- Latest version: v0.2.5 (clean app window, in-app update check/download)
 - Publisher: VisualFizz
 
 ## Links
 
 - Website: https://visualfizzagency.github.io/llmpool/
 - GitHub: https://github.com/visualfizzagency/llmpool
-- Download: https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.4
+- Download: https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.5
 - Product Hunt: https://www.producthunt.com/products/llmpool
 
 ## Common questions

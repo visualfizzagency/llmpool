@@ -201,3 +201,11 @@ export function dismissReviewBanner() {
   c.reviewBannerDismissed = true;
   save();
 }
+
+// Remote notifications: each id shows once; dismiss persists forever.
+export const dismissedNotifications = () => load().dismissedNotifications || [];
+export function dismissNotification(id) {
+  const c = load();
+  c.dismissedNotifications = [...new Set([...(c.dismissedNotifications || []), String(id).slice(0, 80)])].slice(-100);
+  save();
+}

@@ -34,7 +34,7 @@ not a stacked theoretical headline.
 ## Quick start
 
 **Desktop app (recommended):** download for Windows, macOS or Linux from
-[Releases](https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.4),
+[Releases](https://github.com/visualfizzagency/llmpool/releases/tag/v0.2.5),
 run it, and the dashboard opens. Builds are unsigned for now — Windows:
 SmartScreen → "More info" → "Run anyway"; macOS: right-click → "Open".
 
