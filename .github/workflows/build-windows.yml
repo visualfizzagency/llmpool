@@ -1,0 +1,76 @@
+# Verifiable Windows build for code signing (SignPath Foundation).
+#
+# SignPath only signs artifacts built by automated CI on GitHub-hosted
+# runners, so the Windows exe for releases is built here from the tagged
+# source — never uploaded from a local machine.
+#
+# Signing stays DISABLED until the SignPath project exists. To enable:
+#   1. Create the project in SignPath (project slug, signing policy slug,
+#      artifact configuration slug) after Foundation approval.
+#   2. Add repo secret SIGNPATH_API_TOKEN (from the SignPath submitter user).
+#   3. Set repo variables: SIGNPATH_ENABLED=true, SIGNPATH_ORGANIZATION_ID,
+#      SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG,
+#      SIGNPATH_ARTIFACT_CONFIGURATION_SLUG.
+#   4. Protect the "signing" environment with required reviewers so every
+#      release signing needs manual approval (code signing policy).
+name: Build Windows exe
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+
+      # Same build script as local releases; on a Windows runner rcedit
+      # applies the exe version-resource metadata (CompanyName etc.).
+      - name: Build llmpool-windows-x64.exe
+        shell: bash
+        run: bash scripts/build-sea.sh win-x64
+
+      - name: Upload unsigned exe artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmpool-windows-x64-unsigned
+          path: dist/llmpool-windows-x64.exe
+          if-no-files-found: error
+
+  sign-windows:
+    # Gated off until SignPath approval + repo variables/secrets exist.
+    if: vars.SIGNPATH_ENABLED == 'true'
+    needs: build-windows
+    runs-on: ubuntu-latest
+    environment: signing # required reviewers = manual approval per release
+    steps:
+      - name: Submit signing request to SignPath
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ needs.build-windows.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Upload signed exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llmpool-windows-x64-signed
+          path: signed/llmpool-windows-x64.exe
+          if-no-files-found: error

@@ -185,6 +185,24 @@ No — answers come from free models, and every response names the model
 that served it. LLMPool makes those free models effortless to use inside
 tools like Claude Desktop and Cursor.
 
+## Code signing policy
+
+Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+Windows release binaries are built by GitHub Actions from the tagged
+source in this repository (`.github/workflows/build-windows.yml`) and
+signed through SignPath. Every release signing request requires manual
+approval before the signed binary is published.
+
+Roles:
+
+- **Authors** — write and commit the code (Md Ayub Mondol / VisualFizz).
+- **Reviewers** — review changes before they are merged to `master`.
+- **Approvers** — approve each signing request for a release build.
+
+Until signing is live, builds are unsigned and Windows SmartScreen may
+show "Unknown publisher" on first run: **More info → Run anyway**.
+
 ## Licence
 
 MIT. Your accounts, your keys, your pool.

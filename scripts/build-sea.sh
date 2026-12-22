@@ -163,6 +163,29 @@ adhoc_sign_macos() { # <binary>
   fi
 }
 
+# Windows version-resource metadata (CompanyName/ProductName/versions).
+# Required for a professional signed exe; version comes from package.json.
+# rcedit only runs on Windows hosts (incl. the GitHub Actions windows
+# runner used for signed release builds) — elsewhere warn and continue,
+# the exe still works, it just keeps Node's default resource strings.
+set_exe_metadata() { # <exe>
+  local exe="$1" version
+  version="$(node -p "require('$ROOT/package.json').version")"
+  if npx -y rcedit "$exe" \
+      --set-version-string CompanyName "VisualFizz" \
+      --set-version-string ProductName "LLMPool" \
+      --set-version-string FileDescription "LLMPool — Free LLM API router" \
+      --set-version-string LegalCopyright "Copyright (c) VisualFizz. MIT License." \
+      --set-file-version "$version" \
+      --set-product-version "$version" 2>/dev/null; then
+    echo "    exe metadata set (VisualFizz / LLMPool / $version)"
+  else
+    echo "WARNING: rcedit unavailable on this host; $exe keeps default" >&2
+    echo "         version-resource strings. Signed release builds run" >&2
+    echo "         on the Windows CI runner, where rcedit applies them." >&2
+  fi
+}
+
 # --- 3. Inject blob into each platform binary ----------------------------
 for target in "${TARGETS[@]}"; do
   case "$target" in
@@ -175,6 +198,9 @@ for target in "${TARGETS[@]}"; do
   fetch_node "$target"
   cp "$TMP/node-$target" "$out"
   chmod +x "$out"
+  if [ "$target" = "win-x64" ]; then
+    set_exe_metadata "$out"
+  fi
   echo "==> Injecting SEA blob into $(basename "$out") (postject $POSTJECT_VERSION)"
   if [ "${target#darwin}" != "$target" ]; then
     npx -y "postject@$POSTJECT_VERSION" "$out" NODE_SEA_BLOB "$TMP/sea-prep.blob" \
